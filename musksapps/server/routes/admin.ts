@@ -592,6 +592,26 @@ export function createAdminRouter(deps: {
     }),
   );
 
+  router.delete(
+    '/notices/:site',
+    asyncHandler(async (req, res) => {
+      const siteKey = normalizeSiteKey(req.params.site);
+      const existing = await pool.query<SiteNoticeRow>(
+        'SELECT site_key, show_notice, paid FROM site_notices WHERE site_key = $1',
+        [siteKey],
+      );
+      const current = existing.rows[0];
+      if (!current) {
+        throw new HttpError(404, 'SITE_NOTICE_NOT_FOUND', 'Сайт не найден');
+      }
+      if (!current.paid) {
+        throw new HttpError(409, 'SITE_NOTICE_NOT_PAID', 'Удалить сайт можно только после отметки «Оплачено»');
+      }
+      await pool.query('DELETE FROM site_notices WHERE site_key = $1', [siteKey]);
+      res.json({ ok: true });
+    }),
+  );
+
   /* ── Прокси к трекеру trakermusks.layero.app ───────────────────────── */
 
   router.all(

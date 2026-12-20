@@ -352,4 +352,7 @@ export const adminApi = {
   updateNotice(siteKey: string, patch: SiteNoticeUpdate): Promise<SiteNotice> {
     return request<SiteNotice>(`/api/admin/notices/${encodeURIComponent(siteKey)}`, { method: 'PATCH', body: patch }, true);
   },
+  async deleteNotice(siteKey: string): Promise<void> {
+    await request(`/api/admin/notices/${encodeURIComponent(siteKey)}`, { method: 'DELETE' }, true);
+  },
 };

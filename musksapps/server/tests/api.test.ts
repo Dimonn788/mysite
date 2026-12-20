@@ -898,6 +898,25 @@ test('musksapps API: чат, заявки, админка и прокси тре
     assert.equal(afterReturn.data.show, true);
     assert.equal(afterReturn.data.paid, false);
 
+    const deleteUnpaid = await adminJson<{ error: { code: string } }>('/api/admin/notices/test-site', {
+      method: 'DELETE',
+    });
+    assert.equal(deleteUnpaid.status, 409);
+    assert.equal(deleteUnpaid.data.error.code, 'SITE_NOTICE_NOT_PAID');
+
+    await adminJson('/api/admin/notices/test-site', {
+      method: 'PATCH',
+      body: JSON.stringify({ paid: true }),
+    });
+    const deletePaid = await adminJson<{ ok: boolean }>('/api/admin/notices/test-site', { method: 'DELETE' });
+    assert.equal(deletePaid.status, 200);
+    assert.equal(deletePaid.data.ok, true);
+
+    const afterDelete = await guest.json<{ site: string; show: boolean; paid: boolean; updatedAt: null }>(
+      '/api/notice?site=test-site',
+    );
+    assert.deepEqual(afterDelete.data, { site: 'test-site', show: true, paid: false, updatedAt: null });
+
     const missing = await adminJson<{ error: { code: string } }>('/api/admin/notices/nope', {
       method: 'PATCH',
       body: JSON.stringify({ paid: true }),

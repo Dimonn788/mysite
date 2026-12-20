@@ -6,6 +6,7 @@ import {
   ExternalIcon,
   NoticeIcon,
   RefreshIcon,
+  TrashIcon,
 } from '../components/Icons';
 import { site } from '../content';
 import { adminApi, ApiError, type SiteNotice } from '../lib/api';
@@ -47,6 +48,7 @@ export default function AdminNoticesPage() {
   const [creating, setCreating] = useState(false);
 
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  const [confirmDeleteKey, setConfirmDeleteKey] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -129,6 +131,23 @@ export default function AdminNoticesPage() {
       setSuccessMessage(successText);
     } catch (error) {
       setActionError(errorMessage(error, 'Не удалось обновить плашку. Попробуйте ещё раз.'));
+    } finally {
+      setBusyKey(null);
+    }
+  };
+
+  const deleteNotice = async (item: SiteNotice) => {
+    if (busyKey !== null) return;
+    setBusyKey(item.siteKey);
+    setActionError(null);
+    setSuccessMessage(null);
+    try {
+      await adminApi.deleteNotice(item.siteKey);
+      setItems((current) => current.filter((entry) => entry.siteKey !== item.siteKey));
+      setConfirmDeleteKey(null);
+      setSuccessMessage(`Сайт «${item.siteName}» удалён из списка плашек.`);
+    } catch (error) {
+      setActionError(errorMessage(error, 'Не удалось удалить сайт. Попробуйте ещё раз.'));
     } finally {
       setBusyKey(null);
     }
@@ -221,11 +240,11 @@ export default function AdminNoticesPage() {
         </div>
       ) : null}
 
-      <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)]">
+      <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(270px,0.58fr)_minmax(0,1.42fr)] lg:gap-5">
         {/* Форма добавления */}
         <section
           aria-label="Добавление нового сайта"
-          className="order-first h-fit rounded-[26px] border border-line-light bg-paper p-5 shadow-soft sm:p-6 xl:order-2"
+          className="order-first h-fit rounded-[26px] border border-line-light bg-paper p-4 shadow-soft sm:p-5 lg:order-2"
         >
           <p className="inline-flex items-center gap-2.5 font-mono text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-sky-text">
             <span className="h-1.5 w-1.5 rounded-[2px] bg-musk" aria-hidden="true" />
@@ -308,7 +327,7 @@ export default function AdminNoticesPage() {
         {/* Список сайтов */}
         <section
           aria-label="Список сайтов с плашками"
-          className="order-2 min-w-0 rounded-[26px] border border-line-light bg-paper p-4 shadow-soft sm:p-5 xl:order-1"
+          className="order-2 min-w-0 rounded-[26px] border border-line-light bg-paper p-4 shadow-soft sm:p-5 lg:order-1"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -424,20 +443,31 @@ export default function AdminNoticesPage() {
 
                     <div className="mt-3 flex flex-wrap items-center gap-2">
                       {item.paid ? (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() =>
-                            void updateNotice(
-                              item,
-                              { paid: false },
-                              `Сайт «${item.siteName}» возвращён в неоплаченные — плашка показывается.`,
-                            )
-                          }
-                          className="btn-secondary-light !min-h-[38px] !px-4 !text-[0.78rem] disabled:cursor-not-allowed disabled:opacity-55"
-                        >
-                          Вернуть плашку / Не оплачено
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() =>
+                              void updateNotice(
+                                item,
+                                { paid: false },
+                                `Сайт «${item.siteName}» возвращён в неоплаченные — плашка показывается.`,
+                              )
+                            }
+                            className="btn-secondary-light !min-h-[38px] !px-4 !text-[0.78rem] disabled:cursor-not-allowed disabled:opacity-55"
+                          >
+                            Вернуть плашку / Не оплачено
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => setConfirmDeleteKey(item.siteKey)}
+                            className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-full border border-err/45 bg-err/10 px-4 text-[0.78rem] font-extrabold text-err transition-colors hover:border-err/70 hover:bg-err/15 disabled:cursor-not-allowed disabled:opacity-55"
+                          >
+                            <TrashIcon className="text-[1.02em]" />
+                            Удалить сайт
+                          </button>
+                        </>
                       ) : (
                         <button
                           type="button"
@@ -459,6 +489,37 @@ export default function AdminNoticesPage() {
                         Изменено: {formatDateTime(item.updatedAt)}
                       </span>
                     </div>
+
+                    {confirmDeleteKey === item.siteKey && item.paid ? (
+                      <div
+                        role="alertdialog"
+                        aria-label="Подтверждение удаления сайта"
+                        className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-err/40 bg-err/10 px-3.5 py-3"
+                      >
+                        <p className="text-[0.8rem] font-bold leading-[1.5] text-err">
+                          Удалить «{item.siteName}» из списка плашек?
+                        </p>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void deleteNotice(item)}
+                            className="inline-flex min-h-[34px] items-center justify-center rounded-full bg-err px-3.5 text-[0.76rem] font-extrabold text-paper transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-55"
+                          >
+                            <TrashIcon className="mr-1.5 text-[1em]" />
+                            {busy ? 'Удаляем…' : 'Удалить'}
+                          </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => setConfirmDeleteKey(null)}
+                            className="btn-secondary-light !min-h-[34px] !px-3.5 !text-[0.76rem] disabled:cursor-not-allowed disabled:opacity-50"
+                          >
+                            Отмена
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
 
                     <div className="mt-3 flex flex-col gap-2 rounded-[16px] border border-line-light bg-paper px-3.5 py-3 sm:flex-row sm:items-center">
                       <div className="min-w-0 flex-1">
