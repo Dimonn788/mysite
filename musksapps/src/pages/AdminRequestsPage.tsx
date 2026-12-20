@@ -49,6 +49,7 @@ const SOURCE_TYPE_LABELS: Record<string, string> = {
   service: 'Услуга',
   case: 'Кейс',
   plan: 'Тариф',
+  custom: 'Своё',
   direct: 'Прямой переход / кнопка на сайте',
 };
 

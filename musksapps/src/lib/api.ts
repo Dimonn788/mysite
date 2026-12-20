@@ -112,6 +112,8 @@ export interface ChatState {
   hasSession: boolean;
   hasRequest: boolean;
   conversation: ClientConversation | null;
+  /** Выбранная услуга/источник; клиент видит её в чате и может изменить. */
+  source: ChatSource | null;
 }
 
 export interface ChatStartInput {
@@ -140,6 +142,9 @@ export const chatApi = {
   },
   send(input: ChatSendInput): Promise<ChatSendResult> {
     return request<ChatSendResult>('/api/chat/messages', { method: 'POST', body: input });
+  },
+  selectSource(source: ChatSource): Promise<ChatState> {
+    return request<ChatState>('/api/chat/source', { method: 'PATCH', body: { source } });
   },
 };
 

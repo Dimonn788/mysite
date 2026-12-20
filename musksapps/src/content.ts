@@ -120,9 +120,9 @@ export const site = {
   tagline: 'Digital-студия для тех, кто хочет расти',
 } as const;
 
-/** Источник обращения для чата. Виден только администратору. */
+/** Источник обращения для чата. Клиент видит выбранный вариант и может его изменить. */
 export interface ChatSource {
-  type: 'service' | 'case' | 'plan' | 'direct';
+  type: 'service' | 'case' | 'plan' | 'direct' | 'custom';
   id: string;
   title: string;
 }
@@ -138,6 +138,8 @@ export function caseSource(item: CaseItem): ChatSource {
 export function planSource(plan: PricingPlan): ChatSource {
   return { type: 'plan', id: plan.id, title: `Тариф «${plan.name}»` };
 }
+
+export const customSource: ChatSource = { type: 'custom', id: 'custom', title: 'Своё' };
 
 /** Общие кнопки на лендинге, не привязанные к конкретной карточке. */
 export const generalSources: Record<'header' | 'hero' | 'finalCta' | 'footer' | 'cases', ChatSource> = {

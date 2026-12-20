@@ -13,7 +13,7 @@ import {
 } from '../http.js';
 import type { NotificationResult, Notifier } from '../telegram.js';
 
-export type SourceType = 'service' | 'case' | 'plan' | 'direct';
+export type SourceType = 'service' | 'case' | 'plan' | 'direct' | 'custom';
 
 export interface ChatSource {
   type: SourceType;
@@ -21,7 +21,7 @@ export interface ChatSource {
   title: string;
 }
 
-const SOURCE_TYPES: ReadonlySet<string> = new Set(['service', 'case', 'plan', 'direct']);
+const SOURCE_TYPES: ReadonlySet<string> = new Set(['service', 'case', 'plan', 'direct', 'custom']);
 
 export const DIRECT_SOURCE: ChatSource = {
   type: 'direct',
@@ -128,26 +128,55 @@ async function getSessionFromRequest(
   return { session, cookieToken: token };
 }
 
-export async function getClientState(pool: DbPool, sessionId: string) {
+function parseStoredSource(value: unknown): ChatSource | null {
+  if (value === null || value === undefined) return null;
+  let raw: unknown = value;
+  if (typeof raw === 'string') {
+    try {
+      raw = JSON.parse(raw) as unknown;
+    } catch {
+      return null;
+    }
+  }
+  try {
+    return normalizeSource(raw);
+  } catch {
+    return null;
+  }
+}
+
+export async function getClientState(pool: DbPool, sessionId: string, pendingSource?: unknown) {
   const requests = await pool.query<{
     id: number;
     status: string;
+    source_type: string;
+    source_id: string;
+    source_title: string;
     name: string;
     contact: string;
     created_at: Date;
     updated_at: Date;
-  }>('SELECT id, status, name, contact, created_at, updated_at FROM requests WHERE session_id = $1 ORDER BY id DESC', [
-    sessionId,
-  ]);
-
-  if (requests.rows.length === 0) {
-    return { hasSession: true, hasRequest: false, conversation: null };
-  }
+  }>(
+    `SELECT id, status, source_type, source_id, source_title, name, contact, created_at, updated_at
+       FROM requests
+      WHERE session_id = $1
+      ORDER BY id DESC`,
+    [sessionId],
+  );
 
   const latest = requests.rows[0];
+  const latestSource = latest
+    ? parseStoredSource({ type: latest.source_type, id: latest.source_id, title: latest.source_title })
+    : null;
+  const source = parseStoredSource(pendingSource) ?? latestSource ?? DIRECT_SOURCE;
+
+  if (requests.rows.length === 0) {
+    return { hasSession: true, hasRequest: false, conversation: null, source };
+  }
+
   const ids = requests.rows.map((row) => row.id);
   const placeholders = ids.map((_, index) => `$${index + 1}`).join(', ');
-  // Клиенту не отдаём id заявки, source и служебные поля — только сообщения переписки.
+  // Клиенту не отдаём id заявки и служебные поля — только выбранный source и сообщения переписки.
   const messages = await pool.query<ClientMessageRow>(
     `SELECT sender, body, created_at
        FROM messages
@@ -167,6 +196,7 @@ export async function getClientState(pool: DbPool, sessionId: string) {
       updated_at: latest.updated_at,
       messages: messages.rows,
     },
+    source,
   };
 }
 
@@ -228,6 +258,13 @@ export function createChatRouter(deps: { pool: DbPool; config: AppConfig; notifi
             existing.session.id,
           ],
         );
+        // Если у клиента есть открытая заявка, выбранная услуга обновляется и в ней.
+        await pool.query(
+          `UPDATE requests
+              SET source_type = $1, source_id = $2, source_title = $3, updated_at = now()
+            WHERE session_id = $4 AND status <> 'closed'`,
+          [source.type, source.id, source.title, existing.session.id],
+        );
       } else {
         cookieToken = randomToken(32);
         await pool.query(
@@ -260,10 +297,46 @@ export function createChatRouter(deps: { pool: DbPool; config: AppConfig; notifi
     asyncHandler(async (req, res) => {
       const existing = await getSessionFromRequest(pool, req, true);
       if (!existing) {
-        res.json({ hasSession: false, hasRequest: false, conversation: null });
+        res.json({ hasSession: false, hasRequest: false, conversation: null, source: null });
         return;
       }
-      res.json(await getClientState(pool, existing.session.id));
+      res.json(await getClientState(pool, existing.session.id, existing.session.pending_source));
+    }),
+  );
+
+  router.patch(
+    '/source',
+    asyncHandler(async (req, res) => {
+      const existing = await getSessionFromRequest(pool, req, true);
+      if (!existing) {
+        throw new HttpError(401, 'CHAT_SESSION_REQUIRED', 'Сессия чата не найдена. Обновите страницу и попробуйте снова.');
+      }
+      const { session } = existing;
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const source = normalizeSource(body.source);
+
+      const db = await pool.connect();
+      try {
+        await db.query('BEGIN');
+        await db.query(
+          'UPDATE chat_sessions SET pending_source = $1, last_seen_at = now() WHERE id = $2',
+          [JSON.stringify(source), session.id],
+        );
+        await db.query(
+          `UPDATE requests
+              SET source_type = $1, source_id = $2, source_title = $3, updated_at = now()
+            WHERE session_id = $4 AND status <> 'closed'`,
+          [source.type, source.id, source.title, session.id],
+        );
+        await db.query('COMMIT');
+      } catch (error) {
+        await db.query('ROLLBACK').catch(() => undefined);
+        throw error;
+      } finally {
+        db.release();
+      }
+
+      res.json(await getClientState(pool, session.id, source));
     }),
   );
 
@@ -297,6 +370,7 @@ export function createChatRouter(deps: { pool: DbPool; config: AppConfig; notifi
       );
       let request = openResult.rows[0] ?? null;
       let created = false;
+      let selectedSource = parseStoredSource(session.pending_source);
 
       const db = await pool.connect();
       try {
@@ -325,7 +399,8 @@ export function createChatRouter(deps: { pool: DbPool; config: AppConfig; notifi
                 'Укажите контакт для связи: Telegram, email или телефон (от 2 до 120 символов)',
                 'INVALID_CONTACT',
               );
-          const pendingSource = session.pending_source ? normalizeSource(session.pending_source) : DIRECT_SOURCE;
+          const pendingSource = selectedSource ?? DIRECT_SOURCE;
+          selectedSource = pendingSource;
           const pageUrl = session.pending_page_url ?? optionalText(body.page_url, 500);
           const utm = normalizeUtm(session.pending_utm);
 
@@ -360,13 +435,22 @@ export function createChatRouter(deps: { pool: DbPool; config: AppConfig; notifi
           ]);
         } else {
           const nextStatus = request.status === 'answered' ? 'in_progress' : request.status;
+          const requestSource = selectedSource ?? parseStoredSource({
+            type: request.source_type,
+            id: request.source_id,
+            title: request.source_title,
+          }) ?? DIRECT_SOURCE;
+          selectedSource = requestSource;
           await db.query(`INSERT INTO messages (request_id, sender, body) VALUES ($1, 'client', $2)`, [
             request.id,
             text,
           ]);
           const updated = await db.query<RequestRow>(
-            'UPDATE requests SET status = $1, updated_at = now() WHERE id = $2 RETURNING *',
-            [nextStatus, request.id],
+            `UPDATE requests
+                SET status = $1, source_type = $2, source_id = $3, source_title = $4, updated_at = now()
+              WHERE id = $5
+              RETURNING *`,
+            [nextStatus, requestSource.type, requestSource.id, requestSource.title, request.id],
           );
           request = updated.rows[0] ?? request;
         }
@@ -390,7 +474,7 @@ export function createChatRouter(deps: { pool: DbPool; config: AppConfig; notifi
         });
       }
 
-      const state = await getClientState(pool, session.id);
+      const state = await getClientState(pool, session.id, selectedSource);
       res.status(created ? 201 : 200).json({ created, ...state });
     }),
   );

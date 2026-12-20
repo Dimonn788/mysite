@@ -218,15 +218,20 @@ test('musksapps API: чат, заявки, админка и прокси тре
 
   await t.test('сессия чата до первой заявки и валидация первого сообщения', async () => {
     const anonymous = new TestClient();
-    const noSession = await anonymous.json<{ hasSession: boolean }>('/api/chat/session');
+    const noSession = await anonymous.json<{ hasSession: boolean; source: unknown }>('/api/chat/session');
     assert.equal(noSession.status, 200);
     assert.equal(noSession.data.hasSession, false);
+    assert.equal(noSession.data.source, null);
 
-    const before = await clientA.json<{ hasSession: boolean; hasRequest: boolean }>('/api/chat/session');
+    const before = await clientA.json<{
+      hasSession: boolean;
+      hasRequest: boolean;
+      source: { type: string; id: string; title: string } | null;
+    }>('/api/chat/session');
     assert.equal(before.status, 200);
     assert.equal(before.data.hasSession, true);
     assert.equal(before.data.hasRequest, false);
-    assert.ok(!JSON.stringify(before.data).includes('Лендинги'));
+    assert.deepEqual(before.data.source, { type: 'service', id: 'landing', title: 'Услуга «Лендинги»' });
 
     const noName = await clientA.json<{ error: { code: string } }>('/api/chat/messages', {
       method: 'POST',
@@ -260,9 +265,10 @@ test('musksapps API: чат, заявки, админка и прокси тре
     assert.equal(notifications.length, 0);
   });
 
-  await t.test('первое сообщение создаёт заявку и уведомление без утечки source клиенту', async () => {
+  await t.test('первое сообщение создаёт заявку и уведомление, возвращая клиенту выбранный source', async () => {
     const response = await clientA.json<{
       created: boolean;
+      source: { type: string; id: string; title: string };
       conversation: {
         status: string;
         name: string;
@@ -281,12 +287,13 @@ test('musksapps API: чат, заявки, админка и прокси тре
     assert.equal(response.data.conversation.messages.length, 1);
     assert.equal(response.data.conversation.messages[0].sender, 'client');
     assert.equal(response.data.conversation.messages[0].body, 'Нужен лендинг для запуска курса');
+    assert.deepEqual(response.data.source, { type: 'service', id: 'landing', title: 'Услуга «Лендинги»' });
 
     const serialized = JSON.stringify(response.data);
-    assert.ok(!serialized.includes('source'));
-    assert.ok(!serialized.includes('Лендинги'));
     assert.ok(!serialized.includes('request_id'));
     assert.ok(!serialized.includes('"requestId"'));
+    assert.ok(!serialized.includes('"utm"'));
+    assert.ok(!serialized.includes('"referrer"'));
 
     const requests = await pool.query<{
       id: number;
@@ -344,6 +351,77 @@ test('musksapps API: чат, заявки, админка и прокси тре
     assert.equal(requestCount.rows[0].count, 1);
     assert.equal(messageCount.rows[0].count, 2);
     assert.equal(notifications.length, 1);
+  });
+
+  await t.test('chat/source меняет выбранную услугу или «Своё» и синхронизирует открытую заявку', async () => {
+    const anonymous = new TestClient();
+    const noSession = await anonymous.json<{ error: { code: string } }>('/api/chat/source', {
+      method: 'PATCH',
+      body: JSON.stringify({ source: { type: 'service', id: 'bots', title: 'Услуга «Telegram-боты и Mini Apps»' } }),
+    });
+    assert.equal(noSession.status, 401);
+    assert.equal(noSession.data.error.code, 'CHAT_SESSION_REQUIRED');
+
+    const invalid = await clientA.json<{ error: { code: string } }>('/api/chat/source', {
+      method: 'PATCH',
+      body: JSON.stringify({ source: { type: 'hacker', id: 'x', title: 'x' } }),
+    });
+    assert.equal(invalid.status, 400);
+    assert.equal(invalid.data.error.code, 'INVALID_SOURCE');
+
+    const custom = await clientA.json<{
+      source: { type: string; id: string; title: string };
+      conversation: { status: string; messages: unknown[] };
+    }>('/api/chat/source', {
+      method: 'PATCH',
+      body: JSON.stringify({ source: { type: 'custom', id: 'custom', title: 'Своё' } }),
+    });
+    assert.equal(custom.status, 200);
+    assert.deepEqual(custom.data.source, { type: 'custom', id: 'custom', title: 'Своё' });
+    assert.equal(custom.data.conversation.messages.length, 2);
+    assert.ok(!JSON.stringify(custom.data).includes('"requestId"'));
+
+    const customRequest = await pool.query<{ source_type: string; source_id: string; source_title: string }>(
+      'SELECT source_type, source_id, source_title FROM requests WHERE id = $1',
+      [requestId],
+    );
+    assert.equal(customRequest.rows[0].source_type, 'custom');
+    assert.equal(customRequest.rows[0].source_id, 'custom');
+    assert.equal(customRequest.rows[0].source_title, 'Своё');
+
+    const switched = await clientA.json<{ source: { type: string; id: string; title: string } }>(
+      '/api/chat/source',
+      {
+        method: 'PATCH',
+        body: JSON.stringify({
+          source: { type: 'service', id: 'bots', title: 'Услуга «Telegram-боты и Mini Apps»' },
+        }),
+      },
+    );
+    assert.equal(switched.status, 200);
+    assert.deepEqual(switched.data.source, {
+      type: 'service',
+      id: 'bots',
+      title: 'Услуга «Telegram-боты и Mini Apps»',
+    });
+
+    const switchedRequest = await pool.query<{ source_type: string; source_id: string; source_title: string }>(
+      'SELECT source_type, source_id, source_title FROM requests WHERE id = $1',
+      [requestId],
+    );
+    assert.equal(switchedRequest.rows[0].source_type, 'service');
+    assert.equal(switchedRequest.rows[0].source_id, 'bots');
+    assert.equal(switchedRequest.rows[0].source_title, 'Услуга «Telegram-боты и Mini Apps»');
+
+    // Возвращаем исходный выбор для следующих проверок.
+    const back = await clientA.json<{ source: { type: string; id: string; title: string } }>('/api/chat/source', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        source: { type: 'service', id: 'landing', title: 'Услуга «Лендинги»' },
+      }),
+    });
+    assert.equal(back.status, 200);
+    assert.deepEqual(back.data.source, { type: 'service', id: 'landing', title: 'Услуга «Лендинги»' });
   });
 
   await t.test('админ-роуты защищены, вход и CSRF работают', async () => {
@@ -519,17 +597,17 @@ test('musksapps API: чат, заявки, админка и прокси тре
     assert.equal(notifications.length, 1);
 
     const polling = await clientA.json<{
+      source: { type: string; id: string; title: string };
       conversation: { status: string; messages: Array<{ sender: string; body: string }> };
     }>('/api/chat/session');
     assert.equal(polling.status, 200);
+    assert.deepEqual(polling.data.source, { type: 'service', id: 'landing', title: 'Услуга «Лендинги»' });
     assert.equal(polling.data.conversation.status, 'answered');
     assert.equal(polling.data.conversation.messages.length, 3);
     assert.equal(polling.data.conversation.messages[2].sender, 'admin');
     assert.equal(polling.data.conversation.messages[2].body, 'Привет! Сделаем лендинг и подключим бота.');
 
     const serialized = JSON.stringify(polling.data);
-    assert.ok(!serialized.includes('source'));
-    assert.ok(!serialized.includes('Лендинги'));
     assert.ok(!serialized.includes('request_id'));
     assert.ok(!serialized.includes(`"id":${requestId}`));
   });
@@ -557,11 +635,32 @@ test('musksapps API: чат, заявки, админка и прокси тре
     assert.equal(closed.status, 200);
     assert.equal(closed.data.status, 'closed');
 
-    const closedPolling = await clientA.json<{ conversation: { status: string } }>('/api/chat/session');
+    const closedPolling = await clientA.json<{ conversation: { status: string }; source: { title: string } }>(
+      '/api/chat/session',
+    );
     assert.equal(closedPolling.data.conversation.status, 'closed');
+
+    // После закрытия заявки клиент может выбрать «Своё» — новая заявка создастся с этим источником.
+    const reselected = await clientA.json<{
+      source: { type: string; id: string; title: string };
+      conversation: { status: string };
+    }>('/api/chat/source', {
+      method: 'PATCH',
+      body: JSON.stringify({ source: { type: 'custom', id: 'custom', title: 'Своё' } }),
+    });
+    assert.equal(reselected.status, 200);
+    assert.deepEqual(reselected.data.source, { type: 'custom', id: 'custom', title: 'Своё' });
+    assert.equal(reselected.data.conversation.status, 'closed');
+
+    const closedRequestSource = await pool.query<{ source_title: string }>(
+      'SELECT source_title FROM requests WHERE id = $1',
+      [requestId],
+    );
+    assert.equal(closedRequestSource.rows[0].source_title, 'Услуга «Лендинги»');
 
     const reopened = await clientA.json<{
       created: boolean;
+      source: { type: string; title: string };
       conversation: { status: string; name: string; contact: string; messages: Array<{ sender: string; body: string }> };
     }>('/api/chat/messages', {
       method: 'POST',
@@ -573,6 +672,7 @@ test('musksapps API: чат, заявки, админка и прокси тре
     assert.equal(reopened.data.conversation.name, 'Анна');
     assert.equal(reopened.data.conversation.contact, '@anna_dev');
     assert.equal(reopened.data.conversation.messages.length, 5);
+    assert.deepEqual(reopened.data.source, { type: 'custom', id: 'custom', title: 'Своё' });
 
     const requests = await pool.query<{
       id: number;
@@ -588,9 +688,9 @@ test('musksapps API: чат, заявки, админка и прокси тре
     assert.equal(requests.rows.length, 2);
     const second = requests.rows[1];
     assert.notEqual(second.id, requestId);
-    assert.equal(second.source_type, 'service');
-    assert.equal(second.source_id, 'landing');
-    assert.equal(second.source_title, 'Услуга «Лендинги»');
+    assert.equal(second.source_type, 'custom');
+    assert.equal(second.source_id, 'custom');
+    assert.equal(second.source_title, 'Своё');
     assert.equal(second.name, 'Анна');
     assert.equal(second.contact, '@anna_dev');
     assert.equal(second.status, 'new');
@@ -599,7 +699,7 @@ test('musksapps API: чат, заявки, админка и прокси тре
 
     assert.equal(notifications.length, 2);
     assert.equal(notifications[1].requestId, second.id);
-    assert.equal(notifications[1].sourceTitle, 'Услуга «Лендинги»');
+    assert.equal(notifications[1].sourceTitle, 'Своё');
     assert.equal(notifications[1].message, 'Тогда ещё вопрос по боту');
 
     const logs = await pool.query<{ count: number }>('SELECT COUNT(*)::int AS count FROM notification_log');
