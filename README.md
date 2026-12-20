@@ -1,11 +1,12 @@
-# MusksApps — лендинг, чат, админ-панель и трекер Layero
+# MusksApps — лендинг, чат и админ-панель Layero
 
-В репозитории два самостоятельных сервиса для Layero:
+В этом репозитории — сервис `musksapps/` для Layero:
 
 | Папка | Домен | Что делает |
 | --- | --- | --- |
-| `musksapps/` | https://musksapps.layero.app | Лендинг студии, SPA-чат `/chat`, админ-панель `/admin`, backend API `/api/*`, раздача собранного фронтенда |
-| `tracker/` | https://trakermusks.layero.app | Трекер переходов: `GET /` → редирект на musksapps, `GET /r/:code` → редирект на целевой URL, запись кликов и статистика |
+| `musksapps/` | https://musksapps.layero.app | Лендинг студии, SPA-чат `/chat` (с тёмной темой и переключателем), админ-панель `/admin`, backend API `/api/*`, раздача собранного фронтенда |
+
+Трекер переходов (`trakermusks.layero.app`) вынесен в отдельный репозиторий: **[Dimonn788/musksapps-tracker](https://github.com/Dimonn788/musksapps-tracker)**. `musksapps` обращается к нему по `TRACKER_URL` через прокси `/api/admin/tracker/*`, поэтому оба сервиса деплоятся на Layero независимо.
 
 Стек: **React 19 + Vite 7 + TypeScript + Tailwind CSS 3.4** на фронтенде, **Node.js 22 + TypeScript + Express + PostgreSQL (`pg`)** на бэкенде. Без Supabase/Firebase и других BaaS, без WebSocket и long polling.
 
@@ -38,14 +39,9 @@
 │       ├── routes/admin.ts        # /api/admin/*, прокси трекера
 │       ├── scripts/hash-password.ts
 │       └── tests/api.test.ts
-└── tracker/                       # приложение trakermusks.layero.app
-    ├── Dockerfile
-    ├── layero.json
-    ├── .env.example
-    ├── src/
-    │   ├── index.ts, app.ts, config.ts, db.ts, http.ts, validation.ts
-    └── test/api.test.ts
 ```
+
+Трекер живёт в отдельном репозитории [Dimonn788/musksapps-tracker](https://github.com/Dimonn788/musksapps-tracker) (свой `Dockerfile`, `layero.json`, `.env.example`, `src/` и `test/`).
 
 ---
 
@@ -71,9 +67,10 @@ npm run build               # dist/ (SPA) + dist-server/ (API)
 npm start                   # node dist-server/index.js, слушает 0.0.0.0:${PORT:-8080}
 ```
 
-### 2. tracker
+### 2. tracker (отдельный репозиторий)
 
 ```bash
+git clone https://github.com/Dimonn788/musksapps-tracker.git tracker
 cd tracker
 npm install
 cp .env.example .env        # заполнить значения
@@ -120,7 +117,7 @@ MAIN_SITE_URL=http://127.0.0.1:8080
 \* Если Telegram не настроен, заявки и чат работают, но в `notification_log` и админке будет ошибка «Telegram: ошибка отправки» с кнопкой повторной отправки.  
 \** Если токен не задан, раздел «Переходы» в админке вернёт понятную ошибку «Сервис переходов не настроен».
 
-### `tracker/.env`
+### tracker (`musksapps-tracker/.env`)
 
 | Переменная | Обязательна | Описание |
 | --- | --- | --- |
@@ -260,7 +257,7 @@ npm run typecheck
 npm test                    # 18 тестов API: чат, смена source, заявка, Telegram, админка, CSRF, лимиты, прокси трекера
 npm run build
 
-cd ../tracker
+cd ../musksapps-tracker
 npm run typecheck
 npm test                    # 10 тестов: редиректы, клики, админ-API, запрет javascript:-URL, 404
 npm run build
@@ -272,12 +269,14 @@ npm run build
 
 ## Деплой на Layero
 
-Оба приложения деплоятся из этого репозитория как два сервиса с `runtime: docker` (`layero.json` лежит в каждой папке):
+Сервисы деплоятся из двух репозиториев как независимые сервисы с `runtime: docker` (`layero.json` лежит в корне каждого проекта):
 
-| Сервис | Root directory | Домен | Health |
-| --- | --- | --- | --- |
-| musksapps | `musksapps` | https://musksapps.layero.app | `GET /healthz` |
-| tracker | `tracker` | https://trakermusks.layero.app | `GET /healthz` |
+| Сервис | Репозиторий | Root directory | Домен | Health |
+| --- | --- | --- | --- | --- |
+| musksapps | `Dimonn788/mysite` | `musksapps` | https://musksapps.layero.app | `GET /healthz` |
+| tracker | `Dimonn788/musksapps-tracker` | `.` | https://trakermusks.layero.app | `GET /healthz` |
+
+> Важно: для сервиса tracker подключайте именно репозиторий `musksapps-tracker` — в нём корне `Dockerfile` и `layero.json` трекера. Для musksapps — репозиторий `mysite` с root directory `musksapps`.
 
 1. Создайте PostgreSQL (Layero или внешний Neon/Supabase), возьмите `DATABASE_URL`. Для tracker можно использовать отдельную базу или отдельную схему.
 2. Задайте переменные окружения из `.env.example` в панели Layero. Секреты (`TELEGRAM_BOT_TOKEN`, `TRACKER_ADMIN_TOKEN`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `IP_HASH_SALT`) храните только в env, не в `layero.json` и не во фронтенде.
