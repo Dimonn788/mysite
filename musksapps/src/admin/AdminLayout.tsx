@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { ChartIcon, ExternalIcon, InboxIcon, LogOutIcon } from '../components/Icons';
+import { ChartIcon, ExternalIcon, InboxIcon, LogOutIcon, NoticeIcon } from '../components/Icons';
 import { Logo } from '../components/Logo';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useAdminAuth } from './AdminAuth';
@@ -8,6 +8,7 @@ import { useAdminAuth } from './AdminAuth';
 const navItems = [
   { to: '/admin/requests', label: 'Заявки', icon: InboxIcon },
   { to: '/admin/links', label: 'Переходы', icon: ChartIcon },
+  { to: '/admin/notices', label: 'Плашки', icon: NoticeIcon },
 ];
 
 function navClass({ isActive }: { isActive: boolean }): string {

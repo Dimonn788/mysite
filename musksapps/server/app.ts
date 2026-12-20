@@ -6,6 +6,7 @@ import { asyncHandler, HttpError, sendError } from './http.js';
 import { createTelegramNotifier, type Notifier } from './telegram.js';
 import { createChatRouter } from './routes/chat.js';
 import { createAdminRouter } from './routes/admin.js';
+import { createNoticeRouter } from './routes/notice.js';
 
 export interface AppOptions {
   pool: DbPool;
@@ -48,6 +49,7 @@ export function createApp(options: AppOptions): express.Express {
   );
 
   app.use('/api/chat', createChatRouter({ pool, config, notifier }));
+  app.use('/api/notice', createNoticeRouter({ pool }));
   app.use('/api/admin', createAdminRouter({ pool, config, notifier }));
 
   app.use('/api', (_req, res) => {

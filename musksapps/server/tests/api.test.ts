@@ -821,6 +821,90 @@ test('musksapps API: чат, заявки, админка и прокси тре
     assert.equal(removed.data.path, '/api/admin/links/12');
   });
 
+  await t.test('плашки: публичный API, CORS и управление из админки', async () => {
+    const guest = new TestClient();
+
+    const seeded = await guest.json<{ site: string; show: boolean; paid: boolean; updatedAt: string | null }>(
+      '/api/notice?site=horiz4n',
+    );
+    assert.equal(seeded.status, 200);
+    assert.equal(seeded.data.site, 'horiz4n');
+    assert.equal(seeded.data.show, true);
+    assert.equal(seeded.data.paid, false);
+    assert.ok(seeded.data.updatedAt);
+    assert.equal(seeded.response.headers.get('access-control-allow-origin'), '*');
+    assert.equal(seeded.response.headers.get('cache-control'), 'no-store');
+
+    const unknown = await guest.json<{ site: string; show: boolean; paid: boolean; updatedAt: null }>(
+      '/api/notice?site=unknown-site',
+    );
+    assert.equal(unknown.status, 200);
+    assert.deepEqual(unknown.data, { site: 'unknown-site', show: true, paid: false, updatedAt: null });
+
+    const invalid = await guest.json<{ error: { code: string } }>('/api/notice?site=');
+    assert.equal(invalid.status, 400);
+
+    const noAuth = await guest.json('/api/admin/notices');
+    assert.equal(noAuth.status, 401);
+
+    const list = await adminJson<{ items: Array<{ siteKey: string; siteName: string; showNotice: boolean; paid: boolean }> }>(
+      '/api/admin/notices',
+    );
+    assert.equal(list.status, 200);
+    assert.ok(list.data.items.some((item) => item.siteKey === 'horiz4n' && item.siteName === 'Horiz4nSMP' && item.showNotice && !item.paid));
+
+    const created = await adminJson<{ siteKey: string; siteName: string; showNotice: boolean; paid: boolean }>(
+      '/api/admin/notices',
+      { method: 'POST', body: JSON.stringify({ siteKey: 'test-site', siteName: 'Тестовый сайт' }) },
+    );
+    assert.equal(created.status, 201);
+    assert.equal(created.data.siteKey, 'test-site');
+    assert.equal(created.data.showNotice, true);
+    assert.equal(created.data.paid, false);
+
+    const duplicate = await adminJson<{ error: { code: string } }>('/api/admin/notices', {
+      method: 'POST',
+      body: JSON.stringify({ siteKey: 'test-site', siteName: 'Дубль' }),
+    });
+    assert.equal(duplicate.status, 409);
+
+    const paid = await adminJson<{ paid: boolean; showNotice: boolean; updatedAt: string }>(
+      '/api/admin/notices/test-site',
+      { method: 'PATCH', body: JSON.stringify({ paid: true }) },
+    );
+    assert.equal(paid.status, 200);
+    assert.equal(paid.data.paid, true);
+    assert.equal(paid.data.showNotice, false);
+
+    const hidden = await guest.json<{ show: boolean; paid: boolean }>('/api/notice?site=test-site');
+    assert.equal(hidden.data.show, false);
+    assert.equal(hidden.data.paid, true);
+
+    const shownAgain = await adminJson<{ showNotice: boolean; paid: boolean }>('/api/admin/notices/test-site', {
+      method: 'PATCH',
+      body: JSON.stringify({ showNotice: true }),
+    });
+    assert.equal(shownAgain.data.showNotice, true);
+    assert.equal(shownAgain.data.paid, true);
+
+    const returned = await adminJson<{ showNotice: boolean; paid: boolean }>('/api/admin/notices/test-site', {
+      method: 'PATCH',
+      body: JSON.stringify({ paid: false }),
+    });
+    assert.equal(returned.data.paid, false);
+    assert.equal(returned.data.showNotice, true);
+
+    const afterReturn = await guest.json<{ show: boolean; paid: boolean }>('/api/notice?site=test-site');
+    assert.equal(afterReturn.data.show, true);
+    assert.equal(afterReturn.data.paid, false);
+
+    const missing = await adminJson<{ error: { code: string } }>('/api/admin/notices/nope', {
+      method: 'PATCH',
+      body: JSON.stringify({ paid: true }),
+    });
+    assert.equal(missing.status, 404);
+  });
+
   await t.test('выход из админки требует CSRF и очищает сессию', async () => {
     const noCsrf = await admin.json<{ error: { code: string } }>('/api/admin/logout', { method: 'POST' });
     assert.equal(noCsrf.status, 403);

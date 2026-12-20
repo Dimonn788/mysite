@@ -14,6 +14,7 @@ import { LogoMark } from './components/Logo';
 import { ThemeToggle } from './components/ThemeToggle';
 import { site } from './content';
 import AdminLinksPage from './pages/AdminLinksPage';
+import AdminNoticesPage from './pages/AdminNoticesPage';
 import AdminLoginPage from './pages/AdminLoginPage';
 import AdminRequestsPage from './pages/AdminRequestsPage';
 import ChatPage from './pages/ChatPage';
@@ -115,6 +116,7 @@ export default function App() {
               <Route path="requests" element={<AdminRequestsPage />} />
               <Route path="requests/:id" element={<AdminRequestsPage />} />
               <Route path="links" element={<AdminLinksPage />} />
+              <Route path="notices" element={<AdminNoticesPage />} />
             </Route>
           </Route>
         </Route>

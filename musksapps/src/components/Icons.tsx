@@ -412,6 +412,15 @@ export function LinkIcon(props: IconProps) {
   );
 }
 
+export function NoticeIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M4.5 10.2v3.6a1.6 1.6 0 0 0 1.6 1.6h1.8l2.9 4.1a.9.9 0 0 0 1.6-.5v-3.9l5.7 2.6a1 1 0 0 0 1.4-.9V6.8a1 1 0 0 0-1.4-.9L7.9 9.6" />
+      <path d="M7.9 9.6v5.8M19.5 9.5v5M21.6 7.2c.7.9 1.1 1.9 1.1 3s-.4 2.1-1.1 3" />
+    </Svg>
+  );
+}
+
 export function LockIcon(props: IconProps) {
   return (
     <Svg {...props}>

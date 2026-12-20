@@ -65,6 +65,16 @@ const SCHEMA_STATEMENTS: string[] = [
     error text,
     sent_at timestamptz NOT NULL DEFAULT now()
   )`,
+  `CREATE TABLE IF NOT EXISTS site_notices (
+    site_key text PRIMARY KEY,
+    site_name text NOT NULL,
+    show_notice boolean NOT NULL DEFAULT true,
+    paid boolean NOT NULL DEFAULT false,
+    updated_at timestamptz NOT NULL DEFAULT now()
+  )`,
+  `INSERT INTO site_notices (site_key, site_name, show_notice, paid)
+   VALUES ('horiz4n', 'Horiz4nSMP', true, false)
+   ON CONFLICT (site_key) DO NOTHING`,
   `CREATE TABLE IF NOT EXISTS login_attempts (
     id bigserial PRIMARY KEY,
     ip_hash text NOT NULL,

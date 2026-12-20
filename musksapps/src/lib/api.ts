@@ -263,6 +263,24 @@ export interface TrackerLinkUpdate {
   is_active?: boolean;
 }
 
+export interface SiteNotice {
+  siteKey: string;
+  siteName: string;
+  showNotice: boolean;
+  paid: boolean;
+  updatedAt: string;
+}
+
+export interface SiteNoticeInput {
+  siteKey: string;
+  siteName: string;
+}
+
+export interface SiteNoticeUpdate {
+  paid?: boolean;
+  showNotice?: boolean;
+}
+
 export const adminApi = {
   async login(login: string, password: string): Promise<{ admin: AdminInfo; csrfToken: string }> {
     const data = await request<{ admin: AdminInfo; csrfToken: string }>(
@@ -321,5 +339,14 @@ export const adminApi = {
   },
   trackerOverview(days = 14): Promise<TrackerOverview> {
     return request(`/api/admin/tracker/overview?days=${days}`, { timeoutMs: TRACKER_TIMEOUT_MS }, true);
+  },
+  notices(): Promise<{ items: SiteNotice[] }> {
+    return request<{ items: SiteNotice[] }>('/api/admin/notices', {}, true);
+  },
+  createNotice(input: SiteNoticeInput): Promise<SiteNotice> {
+    return request<SiteNotice>('/api/admin/notices', { method: 'POST', body: input }, true);
+  },
+  updateNotice(siteKey: string, patch: SiteNoticeUpdate): Promise<SiteNotice> {
+    return request<SiteNotice>(`/api/admin/notices/${encodeURIComponent(siteKey)}`, { method: 'PATCH', body: patch }, true);
   },
 };

@@ -22,6 +22,7 @@ import {
 } from '../http.js';
 import type { Notifier } from '../telegram.js';
 import { sendRequestNotification } from './chat.js';
+import { normalizeSiteKey, serializeSiteNotice, type SiteNoticeRow } from './notice.js';
 
 const REQUEST_STATUSES = ['new', 'in_progress', 'answered', 'closed'] as const;
 type RequestStatus = (typeof REQUEST_STATUSES)[number];
@@ -467,6 +468,93 @@ export function createAdminRouter(deps: {
       });
 
       res.json({ notification });
+    }),
+  );
+
+  /* ── Плашки «Сайт сделан MusksApps» ───────────────────────────── */
+
+  router.get(
+    '/notices',
+    asyncHandler(async (_req, res) => {
+      const result = await pool.query<SiteNoticeRow>(
+        'SELECT site_key, site_name, show_notice, paid, updated_at FROM site_notices ORDER BY updated_at DESC, site_key ASC',
+      );
+      res.json({ items: result.rows.map(serializeSiteNotice) });
+    }),
+  );
+
+  router.post(
+    '/notices',
+    asyncHandler(async (req, res) => {
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const siteKey = normalizeSiteKey(body.siteKey);
+      const siteName = cleanText(body.siteName, 1, 120, 'Укажите название сайта (до 120 символов)', 'INVALID_SITE_NAME');
+      const existing = await pool.query<{ site_key: string }>('SELECT site_key FROM site_notices WHERE site_key = $1', [siteKey]);
+      if (existing.rows[0]) {
+        throw new HttpError(409, 'SITE_ALREADY_EXISTS', 'Сайт с таким ключом уже есть в списке');
+      }
+      let inserted;
+      try {
+        inserted = await pool.query<SiteNoticeRow>(
+          `INSERT INTO site_notices (site_key, site_name, show_notice, paid)
+           VALUES ($1, $2, true, false)
+           RETURNING site_key, site_name, show_notice, paid, updated_at`,
+          [siteKey, siteName],
+        );
+      } catch (error) {
+        if ((error as { code?: string } | null)?.code === '23505') {
+          throw new HttpError(409, 'SITE_ALREADY_EXISTS', 'Сайт с таким ключом уже есть в списке');
+        }
+        throw error;
+      }
+      res.status(201).json(serializeSiteNotice(inserted.rows[0]));
+    }),
+  );
+
+  router.patch(
+    '/notices/:site',
+    asyncHandler(async (req, res) => {
+      const siteKey = normalizeSiteKey(req.params.site);
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const hasPaid = body.paid !== undefined;
+      const hasShow = body.showNotice !== undefined;
+      if (!hasPaid && !hasShow) {
+        throw new HttpError(400, 'INVALID_NOTICE_UPDATE', 'Передайте paid или showNotice');
+      }
+      if (hasPaid && typeof body.paid !== 'boolean') {
+        throw new HttpError(400, 'INVALID_NOTICE_UPDATE', 'Поле paid должно быть true или false');
+      }
+      if (hasShow && typeof body.showNotice !== 'boolean') {
+        throw new HttpError(400, 'INVALID_NOTICE_UPDATE', 'Поле showNotice должно быть true или false');
+      }
+
+      const existing = await pool.query<SiteNoticeRow>(
+        'SELECT site_key, site_name, show_notice, paid, updated_at FROM site_notices WHERE site_key = $1',
+        [siteKey],
+      );
+      const current = existing.rows[0];
+      if (!current) {
+        throw new HttpError(404, 'SITE_NOTICE_NOT_FOUND', 'Сайт не найден');
+      }
+
+      let paid = current.paid;
+      let showNotice = current.show_notice;
+      if (hasPaid) {
+        paid = body.paid as boolean;
+        showNotice = !paid;
+      }
+      if (hasShow) {
+        showNotice = body.showNotice as boolean;
+      }
+
+      const updated = await pool.query<SiteNoticeRow>(
+        `UPDATE site_notices
+            SET paid = $1, show_notice = $2, updated_at = now()
+          WHERE site_key = $3
+          RETURNING site_key, site_name, show_notice, paid, updated_at`,
+        [paid, showNotice, siteKey],
+      );
+      res.json(serializeSiteNotice(updated.rows[0]));
     }),
   );
 
