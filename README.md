@@ -5,7 +5,7 @@
 | Папка | Домен | Что делает |
 | --- | --- | --- |
 | `musksapps/` | https://musksapps.layero.app | Лендинг студии, SPA-чат `/chat`, админ-панель `/admin`, backend API `/api/*`, раздача собранного фронтенда |
-| `tracker/` | https://all.layero.app | Трекер переходов: `GET /` → редирект на musksapps, `GET /r/:code` → редирект на целевой URL, запись кликов и статистика |
+| `tracker/` | https://trakermusks.layero.app | Трекер переходов: `GET /` → редирект на musksapps, `GET /r/:code` → редирект на целевой URL, запись кликов и статистика |
 
 Стек: **React 19 + Vite 7 + TypeScript + Tailwind CSS 3.4** на фронтенде, **Node.js 22 + TypeScript + Express + PostgreSQL (`pg`)** на бэкенде. Без Supabase/Firebase и других BaaS, без WebSocket и long polling.
 
@@ -38,7 +38,7 @@
 │       ├── routes/admin.ts        # /api/admin/*, прокси трекера
 │       ├── scripts/hash-password.ts
 │       └── tests/api.test.ts
-└── tracker/                       # приложение all.layero.app
+└── tracker/                       # приложение trakermusks.layero.app
     ├── Dockerfile
     ├── layero.json
     ├── .env.example
@@ -95,7 +95,7 @@ PUBLIC_TRACKER_URL=http://127.0.0.1:8081
 MAIN_SITE_URL=http://127.0.0.1:8080
 ```
 
-На Layero у каждого сервиса свой домен и свой `PORT`, поэтому `PUBLIC_TRACKER_URL` можно не задавать — по умолчанию используется `https://all.layero.app`.
+На Layero у каждого сервиса свой домен и свой `PORT`, поэтому `PUBLIC_TRACKER_URL` можно не задавать — по умолчанию используется `https://trakermusks.layero.app`.
 
 ---
 
@@ -113,7 +113,7 @@ MAIN_SITE_URL=http://127.0.0.1:8080
 | `TELEGRAM_BOT_TOKEN` | нет* | Токен отдельного бота-отправителя из `@BotFather`. |
 | `TELEGRAM_ADMIN_CHAT_ID` | нет* | ID чата владельца; можно несколько через запятую: `123,456`. |
 | `PUBLIC_SITE_URL` | нет | По умолчанию `https://musksapps.layero.app`. Используется в кнопке «Открыть заявку». |
-| `TRACKER_URL` | нет | По умолчанию `https://all.layero.app`. Адрес tracker для прокси. |
+| `TRACKER_URL` | нет | По умолчанию `https://trakermusks.layero.app`. Адрес tracker для прокси. |
 | `TRACKER_ADMIN_TOKEN` | нет** | Общий Bearer-секрет с tracker. |
 | `COOKIE_SECURE` | нет | `true` в production (HTTPS). По умолчанию `true` при `NODE_ENV=production`, иначе `false`. |
 
@@ -129,7 +129,7 @@ MAIN_SITE_URL=http://127.0.0.1:8080
 | `TRACKER_ADMIN_TOKEN` | да | Bearer-токен для `/api/admin/*`, минимум 16 символов. Тот же, что в `musksapps`. |
 | `MAIN_SITE_URL` | нет | Куда редиректит `/`, по умолчанию `https://musksapps.layero.app`. |
 | `IP_HASH_SALT` | да | Соль для SHA-256-хэширования IP. Сырой IP не хранится и не логируется. |
-| `PUBLIC_TRACKER_URL` | нет | Для поля `short_url` в админ-API, по умолчанию `https://all.layero.app`. |
+| `PUBLIC_TRACKER_URL` | нет | Для поля `short_url` в админ-API, по умолчанию `https://trakermusks.layero.app`. |
 
 ---
 
@@ -275,13 +275,13 @@ npm run build
 | Сервис | Root directory | Домен | Health |
 | --- | --- | --- | --- |
 | musksapps | `musksapps` | https://musksapps.layero.app | `GET /healthz` |
-| tracker | `tracker` | https://all.layero.app | `GET /healthz` |
+| tracker | `tracker` | https://trakermusks.layero.app | `GET /healthz` |
 
 1. Создайте PostgreSQL (Layero или внешний Neon/Supabase), возьмите `DATABASE_URL`. Для tracker можно использовать отдельную базу или отдельную схему.
 2. Задайте переменные окружения из `.env.example` в панели Layero. Секреты (`TELEGRAM_BOT_TOKEN`, `TRACKER_ADMIN_TOKEN`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `IP_HASH_SALT`) храните только в env, не в `layero.json` и не во фронтенде.
-3. Один и тот же `TRACKER_ADMIN_TOKEN` укажите в обоих сервисах. `TRACKER_URL=https://all.layero.app`, `PUBLIC_SITE_URL=https://musksapps.layero.app`, `COOKIE_SECURE=true`.
+3. Один и тот же `TRACKER_ADMIN_TOKEN` укажите в обоих сервисах. `TRACKER_URL=https://trakermusks.layero.app`, `PUBLIC_SITE_URL=https://musksapps.layero.app`, `COOKIE_SECURE=true`.
 4. Задеплойте `musksapps` и `tracker`. При старте контейнеры сами применят миграции и начнут слушать `0.0.0.0:${PORT:-8080}`.
-5. Проверьте `https://musksapps.layero.app/healthz` и `https://all.layero.app/healthz` → оба должны вернуть `200`.
+5. Проверьте `https://musksapps.layero.app/healthz` и `https://trakermusks.layero.app/healthz` → оба должны вернуть `200`.
 
 Dockerfile для `musksapps`: multi-stage `frontend build → dist`, `backend build → dist-server`, в runtime копируются `dist`, `dist-server`, `node_modules` (prod) и `package.json`; `CMD ["node", "dist-server/index.js"]`.  
 Dockerfile для `tracker`: multi-stage TypeScript build → `dist`, runtime `CMD ["node", "dist/index.js"]`.
@@ -296,7 +296,7 @@ Layero Free может «засыпать»: WebSocket и длинные сое�
 2. Заполните «Как к вам обращаться», «Контакт для связи», сообщение и отправьте. Появится сообщение клиента и плашка «Заявка принята. Отвечу здесь же в чате». В Telegram владельцу придёт уведомление «Пришёл заказ: Услуга «Лендинги»…» с кнопкой «Открыть заявку».
 3. Откройте `/admin/login`, войдите. В разделе «Заявки» появится обращение с бейджем непрочитанных; откройте его — видны источник «Услуга «Лендинги»», контакт, страница входа и переписка. Напишите ответ и нажмите Enter.
 4. Вернитесь в чат клиента: в течение ~3.5 секунды ответ появится слева в молочном пузыре. Статус заявки в админке станет «Отвечена».
-5. Откройте `/admin/links`, создайте ссылку (например, код `tg-test`, цель `https://example.com`). Перейдите по `https://all.layero.app/r/tg-test` — произойдёт редирект и счётчик увеличится на 1. Откройте `https://all.layero.app/` — редирект на musksapps и клик `root` тоже учитывается в статистике.
+5. Откройте `/admin/links`, создайте ссылку (например, код `tg-test`, цель `https://example.com`). Перейдите по `https://trakermusks.layero.app/r/tg-test` — произойдёт редирект и счётчик увеличится на 1. Откройте `https://trakermusks.layero.app/` — редирект на musksapps и клик `root` тоже учитывается в статистике.
 6. Нажмите «Обновить» в разделе «Переходы»: общий счётчик, «Сегодня», график за 14 дней, топ ссылок и referrer-домены обновятся.
 
 ---
@@ -305,6 +305,6 @@ Layero Free может «засыпать»: WebSocket и длинные сое�
 
 - Тексты, цены, названия кейсов, ссылки Telegram и source-хелперы — в `musksapps/src/content.ts`.
 - Домены и SEO-мета (canonical, Open Graph, Twitter, JSON-LD) — в `musksapps/index.html` и `musksapps/.env`.
-- Публичный адрес трекера для отображения коротких ссылок во фронтенде можно переопределить на этапе сборки: `VITE_TRACKER_URL=https://all.layero.app` (по умолчанию уже он).
+- Публичный адрес трекера для отображения коротких ссылок во фронтенде можно переопределить на этапе сборки: `VITE_TRACKER_URL=https://trakermusks.layero.app` (по умолчанию уже он).
 - Кнопка «Открыть сайт» у кейса Horiz4nSMP ведёт на `https://horiz4nsmp.layero.app/?utm_source=musksapps` (поле `externalUrl` в `content.ts`).
-- Ссылка-плашка «Хочешь сделать сайт? Обращайся — all.layero.app» в футере ведёт на трекер `https://all.layero.app`.
+- Ссылка-плашка «Хочешь сделать сайт? Обращайся — trakermusks.layero.app» в футере ведёт на трекер `https://trakermusks.layero.app`.

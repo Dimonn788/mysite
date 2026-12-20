@@ -353,7 +353,7 @@ export default function AdminLinksPage() {
             Переходы
           </h1>
           <p className="mt-2 max-w-[620px] text-[0.92rem] leading-[1.65] text-text-muted">
-            Короткие ссылки <span className="font-mono text-[0.8rem] font-semibold text-ink/75">all.layero.app/r/…</span> и
+            Короткие ссылки <span className="font-mono text-[0.8rem] font-semibold text-ink/75">trakermusks.layero.app/r/…</span> и
             статистика переходов. Данные приходят из отдельного сервиса-трекера.
           </p>
         </div>
@@ -417,7 +417,7 @@ export default function AdminLinksPage() {
 
           {/* Сводные карточки */}
           <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-            <StatCard label="Всего переходов" value={overview.totals.all_time} hint="За всё время, включая all.layero.app" variant="dark" />
+            <StatCard label="Всего переходов" value={overview.totals.all_time} hint="За всё время, включая trakermusks.layero.app" variant="dark" />
             <StatCard label="Сегодня" value={overview.totals.today} hint="С начала суток по UTC" variant="sky" />
             <StatCard label="За 7 дней" value={overview.totals.week} hint="Включая сегодняшний день" variant="plain" />
             <StatCard label="Активные ссылки" value={activeLinksCount} hint={`Из ${links.length} созданных ссылок`} variant="amber" />
@@ -574,7 +574,7 @@ export default function AdminLinksPage() {
                 Создать короткую ссылку
               </h2>
               <p className="mt-2 text-[0.86rem] leading-[1.65] text-text-muted">
-                Ссылка вида <span className="font-mono text-[0.76rem] font-semibold text-ink/75">all.layero.app/r/код</span>{' '}
+                Ссылка вида <span className="font-mono text-[0.76rem] font-semibold text-ink/75">trakermusks.layero.app/r/код</span>{' '}
                 считает каждый переход и редиректит на целевой адрес.
               </p>
 

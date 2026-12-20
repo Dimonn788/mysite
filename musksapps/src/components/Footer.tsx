@@ -127,7 +127,7 @@ export function Footer() {
                 rel="noreferrer"
                 className="mt-4 inline-flex items-start gap-1.5 font-mono text-[0.62rem] font-medium uppercase leading-[1.6] tracking-[0.12em] text-milk/65 transition-colors duration-200 hover:text-sky"
               >
-                <span>Хочешь сделать сайт? Обращайся — all.layero.app</span>
+                <span>Хочешь сделать сайт? Обращайся — trakermusks.layero.app</span>
                 <ArrowUpRight className="mt-0.5 shrink-0 text-[1.05em]" />
               </a>
             </div>
@@ -146,7 +146,7 @@ export function Footer() {
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 text-sky/80 transition-colors duration-200 hover:text-sky"
             >
-              all.layero.app
+              trakermusks.layero.app
               <ArrowUpRight className="text-[1.05em]" />
             </a>
             <a

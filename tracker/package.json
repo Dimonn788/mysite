@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Трекер переходов all.layero.app: короткие ссылки, редиректы и статистика кликов.",
+  "description": "Трекер переходов trakermusks.layero.app: короткие ссылки, редиректы и статистика кликов.",
   "engines": {
     "node": ">=20.19"
   },

@@ -786,7 +786,7 @@ test('telegram: HTML-экранирование, кнопка открытия �
     telegramBotToken: token,
     telegramAdminChatIds: ['111', '222'],
     publicSiteUrl: 'https://musksapps.layero.app',
-    trackerUrl: 'https://all.layero.app',
+    trackerUrl: 'https://trakermusks.layero.app',
     trackerAdminToken: TRACKER_TOKEN,
     cookieSecure: true,
   };

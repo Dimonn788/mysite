@@ -9,7 +9,7 @@ import { ApiError } from '../lib/api';
 const FEATURES = [
   { icon: InboxIcon, title: 'Заявки и переписка', text: 'Все обращения с сайта и ответы клиентам в одном окне.' },
   { icon: ShieldIcon, title: 'Источник обращения', text: 'Видно, какая карточка услуги, кейса или тарифа сработала.' },
-  { icon: ChartIcon, title: 'Переходы трекера', text: 'Короткие ссылки all.layero.app и статистика кликов.' },
+  { icon: ChartIcon, title: 'Переходы трекера', text: 'Короткие ссылки trakermusks.layero.app и статистика кликов.' },
 ];
 
 function readFrom(state: unknown): string {

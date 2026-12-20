@@ -17,7 +17,7 @@ const config: TrackerConfig = {
   databaseUrl: 'pg-mem://tracker-test',
   trackerAdminToken: ADMIN_TOKEN,
   mainSiteUrl: 'https://musksapps.layero.app',
-  publicTrackerUrl: 'https://all.layero.app',
+  publicTrackerUrl: 'https://trakermusks.layero.app',
   ipHashSalt: IP_SALT,
 };
 
@@ -120,7 +120,7 @@ test('tracker: редиректы, клики, админ-API и защита UR
     };
     createdId = data.link.id;
     assert.equal(data.link.code, 'spring_2026');
-    assert.equal(data.link.short_url, 'https://all.layero.app/r/spring_2026');
+    assert.equal(data.link.short_url, 'https://trakermusks.layero.app/r/spring_2026');
     assert.equal(data.link.is_active, true);
     assert.equal(data.link.target_url, 'https://example.com/landing?utm=1');
 

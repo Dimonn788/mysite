@@ -54,7 +54,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
       .map((id) => id.trim())
       .filter(Boolean),
     publicSiteUrl: withoutTrailingSlash((env.PUBLIC_SITE_URL ?? 'https://musksapps.layero.app').trim()),
-    trackerUrl: withoutTrailingSlash((env.TRACKER_URL ?? 'https://all.layero.app').trim()),
+    trackerUrl: withoutTrailingSlash((env.TRACKER_URL ?? 'https://trakermusks.layero.app').trim()),
     trackerAdminToken: (env.TRACKER_ADMIN_TOKEN ?? '').trim(),
     cookieSecure,
   };

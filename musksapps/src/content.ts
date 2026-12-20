@@ -112,7 +112,7 @@ export const site = {
   /** Основной домен приложения: лендинг, чат и админ-панель */
   siteUrl: 'https://musksapps.layero.app',
   /** Трекер переходов: редиректит на основной домен и считает клики */
-  trackerUrl: 'https://all.layero.app',
+  trackerUrl: 'https://trakermusks.layero.app',
   /** Заглушка Telegram-ника */
   telegramHandle: '@musksapps',
   telegramUrl: 'https://t.me/musksapps',

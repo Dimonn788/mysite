@@ -35,7 +35,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): TrackerConfig 
     databaseUrl: required(env, 'DATABASE_URL'),
     trackerAdminToken,
     mainSiteUrl: withoutTrailingSlash((env.MAIN_SITE_URL ?? 'https://musksapps.layero.app').trim()),
-    publicTrackerUrl: withoutTrailingSlash((env.PUBLIC_TRACKER_URL ?? 'https://all.layero.app').trim()),
+    publicTrackerUrl: withoutTrailingSlash((env.PUBLIC_TRACKER_URL ?? 'https://trakermusks.layero.app').trim()),
     ipHashSalt: required(env, 'IP_HASH_SALT'),
   };
 }

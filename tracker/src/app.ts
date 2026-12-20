@@ -148,10 +148,10 @@ function renderNotFoundPage(config: TrackerConfig, code?: string): string {
     <p class="kicker">// 404 · Layero tracker</p>
     <h1>Ссылка не найдена</h1>
     <p>Возможно, код указан с ошибкой или ссылка уже отключена. Проверьте адрес или вернитесь на сайт MusksApps.</p>
-    ${safeCode ? `<code>all.layero.app/r/${safeCode}</code>` : ''}
+    ${safeCode ? `<code>trakermusks.layero.app/r/${safeCode}</code>` : ''}
     <br>
     <a class="btn" href="${homeUrl}">Перейти на MusksApps <span aria-hidden="true">→</span></a>
-    <div class="foot">all.layero.app · трекер переходов</div>
+    <div class="foot">trakermusks.layero.app · трекер переходов</div>
   </main>
 </body>
 </html>`;

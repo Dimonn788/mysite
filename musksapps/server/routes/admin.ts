@@ -470,7 +470,7 @@ export function createAdminRouter(deps: {
     }),
   );
 
-  /* ── Прокси к трекеру all.layero.app ───────────────────────── */
+  /* ── Прокси к трекеру trakermusks.layero.app ───────────────────────── */
 
   router.all(
     '/tracker/*',
