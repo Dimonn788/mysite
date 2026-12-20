@@ -905,6 +905,37 @@ test('musksapps API: чат, заявки, админка и прокси тре
     assert.equal(missing.status, 404);
   });
 
+  await t.test('удалить чат можно только после закрытия заявки', async () => {
+    const created = await clientA.json<{ created: boolean; conversation: { messages: Array<{ body: string }> } }>(
+      '/api/chat/messages',
+      { method: 'POST', body: JSON.stringify({ body: 'Сообщение для удаления' }) },
+    );
+    assert.ok(created.status === 200 || created.status === 201);
+    const latest = await pool.query<{ id: number; status: string }>('SELECT id, status FROM requests ORDER BY id DESC LIMIT 1');
+    const targetId = latest.rows[0].id;
+    assert.equal(latest.rows[0].status, 'new');
+
+    const tooEarly = await adminJson<{ error: { code: string } }>(`/api/admin/requests/${targetId}`, { method: 'DELETE' });
+    assert.equal(tooEarly.status, 409);
+    assert.equal(tooEarly.data.error.code, 'REQUEST_NOT_CLOSED');
+
+    await adminJson(`/api/admin/requests/${targetId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status: 'closed' }),
+    });
+    const removed = await adminJson<{ ok: boolean }>(`/api/admin/requests/${targetId}`, { method: 'DELETE' });
+    assert.equal(removed.status, 200);
+    assert.equal(removed.data.ok, true);
+
+    const gone = await adminJson<{ error: { code: string } }>(`/api/admin/requests/${targetId}`);
+    assert.equal(gone.status, 404);
+    const leftovers = await pool.query<{ count: number }>(
+      'SELECT (SELECT COUNT(*)::int FROM messages WHERE request_id = $1) + (SELECT COUNT(*)::int FROM notification_log WHERE request_id = $1) AS count',
+      [targetId],
+    );
+    assert.equal(leftovers.rows[0].count, 0);
+  });
+
   await t.test('выход из админки требует CSRF и очищает сессию', async () => {
     const noCsrf = await admin.json<{ error: { code: string } }>('/api/admin/logout', { method: 'POST' });
     assert.equal(noCsrf.status, 403);

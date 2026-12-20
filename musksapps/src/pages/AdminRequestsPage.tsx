@@ -16,6 +16,7 @@ import {
   RefreshIcon,
   SearchIcon,
   SendIcon,
+  TrashIcon,
 } from '../components/Icons';
 import {
   adminApi,
@@ -215,6 +216,8 @@ export default function AdminRequestsPage() {
   const [sending, setSending] = useState(false);
   const [replyError, setReplyError] = useState<string | null>(null);
   const [statusUpdating, setStatusUpdating] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
   const [telegramError, setTelegramError] = useState<string | null>(null);
@@ -284,6 +287,7 @@ export default function AdminRequestsPage() {
     setReplyError(null);
     setActionError(null);
     setTelegramError(null);
+    setConfirmDelete(false);
     if (!detailId) {
       setDetail(null);
       setDetailError(null);
@@ -348,6 +352,24 @@ export default function AdminRequestsPage() {
       setActionError(errorMessage(error, 'Не удалось изменить статус заявки.'));
     } finally {
       setStatusUpdating(false);
+    }
+  };
+
+  const deleteChat = async () => {
+    if (!detail || deleting) return;
+    setDeleting(true);
+    setActionError(null);
+    try {
+      await adminApi.deleteRequest(detail.id);
+      setConfirmDelete(false);
+      setDetail(null);
+      setList((current) => current.filter((item) => item.id !== detail.id));
+      navigate('/admin/requests', { replace: true });
+      void loadList(true);
+    } catch (error) {
+      setActionError(errorMessage(error, 'Не удалось удалить чат. Попробуйте ещё раз.'));
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -676,15 +698,26 @@ export default function AdminRequestsPage() {
 
                   <div className="flex flex-wrap items-center gap-2">
                     {detail.status === 'closed' ? (
-                      <button
-                        type="button"
-                        onClick={() => void changeStatus('in_progress')}
-                        disabled={statusUpdating}
-                        className="btn-secondary-light !min-h-[40px] !px-4 !text-[0.79rem] disabled:cursor-not-allowed disabled:opacity-50"
-                      >
-                        <RefreshIcon className="text-[1.02em]" />
-                        Открыть снова
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => void changeStatus('in_progress')}
+                          disabled={statusUpdating || deleting}
+                          className="btn-secondary-light !min-h-[40px] !px-4 !text-[0.79rem] disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <RefreshIcon className="text-[1.02em]" />
+                          Открыть снова
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDelete(true)}
+                          disabled={deleting}
+                          className="inline-flex min-h-[40px] items-center justify-center gap-2 rounded-full border border-err/45 bg-err/10 px-4 text-[0.79rem] font-extrabold text-err transition-colors hover:border-err/70 hover:bg-err/15 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          <TrashIcon className="text-[1.02em]" />
+                          Удалить чат
+                        </button>
+                      </>
                     ) : (
                       <>
                         <button
@@ -709,6 +742,37 @@ export default function AdminRequestsPage() {
                     )}
                   </div>
                 </div>
+
+                {confirmDelete && detail.status === 'closed' ? (
+                  <div
+                    role="alertdialog"
+                    aria-label="Подтверждение удаления чата"
+                    className="mx-4 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-err/40 bg-err/10 px-4 py-3 sm:mx-5"
+                  >
+                    <p className="text-[0.82rem] font-bold leading-[1.5] text-err">
+                      Удалить чат и все сообщения? Это действие нельзя отменить.
+                    </p>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => void deleteChat()}
+                        disabled={deleting}
+                        className="inline-flex min-h-[36px] items-center justify-center rounded-full bg-err px-4 text-[0.78rem] font-extrabold text-paper transition-opacity hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-55"
+                      >
+                        <TrashIcon className="mr-1.5 text-[1em]" />
+                        {deleting ? 'Удаляем…' : 'Удалить навсегда'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDelete(false)}
+                        disabled={deleting}
+                        className="btn-secondary-light !min-h-[36px] !px-4 !text-[0.78rem] disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        Отмена
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
 
                 {actionError ? (
                   <p role="alert" className="mt-3 rounded-[12px] border border-musk/50 bg-musk/15 px-3 py-2 text-[0.8rem] font-semibold text-warn">

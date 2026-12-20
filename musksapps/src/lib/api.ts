@@ -322,6 +322,9 @@ export const adminApi = {
   setStatus(id: number, status: RequestStatus): Promise<{ status: RequestStatus; updated_at: string }> {
     return request(`/api/admin/requests/${id}/status`, { method: 'PATCH', body: { status } }, true);
   },
+  async deleteRequest(id: number): Promise<{ ok: true }> {
+    return request<{ ok: true }>(`/api/admin/requests/${id}`, { method: 'DELETE' }, true);
+  },
   retryNotification(id: number): Promise<{ notification: NotificationInfo }> {
     return request(`/api/admin/requests/${id}/notify`, { method: 'POST', body: {} }, true);
   },

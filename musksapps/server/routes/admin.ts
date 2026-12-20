@@ -444,6 +444,40 @@ export function createAdminRouter(deps: {
     }),
   );
 
+  router.delete(
+    '/requests/:id',
+    asyncHandler(async (req, res) => {
+      const id = parseRequestId(req.params.id);
+      const requestResult = await pool.query<{ id: number; status: string }>(
+        'SELECT id, status FROM requests WHERE id = $1',
+        [id],
+      );
+      const request = requestResult.rows[0];
+      if (!request) {
+        throw new HttpError(404, 'REQUEST_NOT_FOUND', 'Заявка не найдена');
+      }
+      if (request.status !== 'closed') {
+        throw new HttpError(409, 'REQUEST_NOT_CLOSED', 'Сначала закройте чат, затем его можно удалить');
+      }
+
+      const db = await pool.connect();
+      try {
+        await db.query('BEGIN');
+        await db.query('DELETE FROM messages WHERE request_id = $1', [id]);
+        await db.query('DELETE FROM notification_log WHERE request_id = $1', [id]);
+        await db.query('DELETE FROM requests WHERE id = $1', [id]);
+        await db.query('COMMIT');
+      } catch (error) {
+        await db.query('ROLLBACK').catch(() => undefined);
+        throw error;
+      } finally {
+        db.release();
+      }
+
+      res.json({ ok: true });
+    }),
+  );
+
   router.post(
     '/requests/:id/notify',
     asyncHandler(async (req, res) => {
