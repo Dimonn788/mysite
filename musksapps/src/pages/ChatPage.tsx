@@ -7,8 +7,16 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDown, Check, CheckCircle, LockIcon, MessageIcon, SendIcon, TelegramIcon } from '../components/Icons';
-import { Logo, LogoMark } from '../components/Logo';
+import {
+  Check,
+  CheckCircle,
+  ChevronsUpDown,
+  MessageIcon,
+  SendIcon,
+  TelegramIcon,
+} from '../components/Icons';
+import { Logo } from '../components/Logo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { customSource, serviceSource, services, site, type ChatSource } from '../content';
 import { ApiError, chatApi, type ChatState, type ClientChatMessage } from '../lib/api';
 
@@ -27,7 +35,7 @@ const STATUS_LABELS: Record<string, string> = {
 const STATUS_STYLES: Record<string, string> = {
   new: 'border-sky-deep/25 bg-sky-light/60 text-ink',
   in_progress: 'border-sky-deep/25 bg-sky-light/60 text-ink',
-  answered: 'border-[#65A46B]/30 bg-[#EAF8EF] text-[#1B6B3D]',
+  answered: 'border-ok/30 bg-ok-bg text-ok',
   closed: 'border-ink/10 bg-milk text-text-muted',
 };
 
@@ -340,17 +348,47 @@ export default function ChatPage() {
 
   const isCustomSelected = selectedSource?.type === 'custom';
 
+  const statusPill = conversation ? (
+    <span
+      className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[0.58rem] font-semibold uppercase leading-none tracking-[0.12em] ${
+        STATUS_STYLES[conversation.status] ?? STATUS_STYLES.new
+      }`}
+    >
+      <span
+        className={`h-1.5 w-1.5 rounded-full ${
+          conversation.status === 'answered'
+            ? 'bg-ok'
+            : conversation.status === 'closed'
+              ? 'bg-text-muted/50'
+              : 'bg-sky-deep'
+        }`}
+        aria-hidden="true"
+      />
+      {STATUS_LABELS[conversation.status] ?? 'Заявка принята'}
+    </span>
+  ) : (
+    <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 font-mono text-[0.58rem] font-semibold uppercase leading-none tracking-[0.12em] text-milk/65">
+      <MessageIcon className="text-[12px]" />
+      Новый диалог
+    </span>
+  );
+
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-milk font-sans text-text-dark antialiased">
-      <header className="relative z-40 shrink-0 border-b border-white/10 bg-ink/95 backdrop-blur-xl">
-        <div className="mx-auto flex h-[64px] w-full max-w-[1240px] items-center justify-between gap-4 px-4 sm:px-6 lg:h-[72px] lg:px-8">
+      <header className="palette-ink relative z-40 shrink-0 border-b border-white/10 bg-ink/95 backdrop-blur-xl">
+        <div className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 sm:py-0 lg:h-[72px] lg:px-8">
           <Logo href="/" />
-          <div className="flex items-center gap-3 sm:gap-5">
+          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+            <span className="hidden sm:contents">{statusPill}</span>
+            <ThemeToggle variant="dark" />
             <Link
               to="/"
-              className="text-[0.84rem] font-semibold text-milk/70 transition-colors hover:text-milk sm:text-[0.86rem]"
+              className="text-[0.82rem] font-semibold text-milk/70 transition-colors hover:text-milk sm:text-[0.86rem]"
             >
-              ← На главную
+              <span className="hidden sm:inline" aria-hidden="true">
+                ←{' '}
+              </span>
+              На главную
             </Link>
             <a
               href={site.telegramUrl}
@@ -360,9 +398,10 @@ export default function ChatPage() {
               className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-2 text-[0.8rem] font-bold text-milk transition-colors hover:border-sky/50 hover:text-sky sm:px-4"
             >
               <TelegramIcon className="text-[1.1em]" />
-              <span className="hidden sm:inline">{site.telegramHandle}</span>
+              <span className="hidden md:inline">{site.telegramHandle}</span>
             </a>
           </div>
+          <div className="flex w-full justify-end sm:hidden">{statusPill}</div>
         </div>
       </header>
 
@@ -380,89 +419,41 @@ export default function ChatPage() {
           aria-hidden="true"
         />
 
-        {/* Шапка чата и выбор услуги */}
+        {/* Строка выбора услуги */}
         <div className="relative z-30 shrink-0 border-b border-line-light bg-paper/95 backdrop-blur-xl">
-          <div className="mx-auto flex w-full max-w-[1240px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 flex-1 items-center gap-3">
-              <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-sky-light shadow-[inset_0_0_0_1px_rgba(46,155,214,0.14)]">
-                <LogoMark className="h-7 w-7" />
-                <span
-                  className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-paper bg-[#65A46B]"
-                  aria-hidden="true"
-                />
+          <div className="mx-auto flex w-full max-w-[1240px] items-center px-4 py-2.5 sm:px-6 lg:px-8">
+            <button
+              type="button"
+              onClick={() => {
+                setSourcePickerOpen((value) => !value);
+                setSourceError(null);
+              }}
+              aria-expanded={sourcePickerOpen}
+              aria-controls="chat-source-options"
+              aria-haspopup="listbox"
+              disabled={status !== 'ready' || sourceSaving}
+              className="group inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-xl py-0.5 text-left text-[0.82rem] leading-[1.5] text-text-muted transition-colors hover:text-ink disabled:cursor-not-allowed disabled:opacity-60 sm:text-[0.86rem]"
+            >
+              <span className="shrink-0 font-medium">Вы выбрали:</span>
+              <span className="min-w-0 truncate font-extrabold text-ink underline decoration-sky-deep/35 decoration-2 underline-offset-[5px] transition-colors group-hover:decoration-sky-deep/70">
+                {sourceSaving ? 'Сохраняем…' : clientSourceLabel(selectedSource)}
               </span>
-              <div className="min-w-0">
-                <p className="font-display text-[0.95rem] font-semibold leading-tight tracking-[-0.035em] text-ink">
-                  MusksApps
-                </p>
-                <p className="mt-1 flex items-center gap-1.5 truncate font-mono text-[0.58rem] font-medium uppercase tracking-[0.12em] text-text-muted">
-                  <LockIcon className="shrink-0 text-[11px] text-sky-text" />
-                  <span className="truncate">
-                    <span className="sm:hidden">Приватный чат</span>
-                    <span className="hidden sm:inline">Приватный чат по проекту</span>
-                  </span>
-                </p>
-              </div>
-            </div>
-
-            {conversation ? (
-              <span
-                className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[0.58rem] font-semibold uppercase leading-none tracking-[0.12em] ${
-                  STATUS_STYLES[conversation.status] ?? STATUS_STYLES.new
+              <ChevronsUpDown
+                className={`shrink-0 text-[17px] text-sky-text transition-transform duration-200 ${
+                  sourcePickerOpen ? 'rotate-180 text-sky-deep' : ''
                 }`}
-              >
-                <span
-                  className={`h-1.5 w-1.5 rounded-full ${
-                    conversation.status === 'answered'
-                      ? 'bg-[#3C9460]'
-                      : conversation.status === 'closed'
-                        ? 'bg-text-muted/50'
-                        : 'bg-sky-deep'
-                  }`}
-                  aria-hidden="true"
-                />
-                {STATUS_LABELS[conversation.status] ?? 'Заявка принята'}
-              </span>
-            ) : (
-              <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line-light bg-milk/70 px-3 py-1.5 font-mono text-[0.58rem] font-semibold uppercase leading-none tracking-[0.12em] text-text-muted">
-                <MessageIcon className="text-[12px]" />
-                Новый диалог
-              </span>
-            )}
+              />
+            </button>
           </div>
 
-          <div className="relative border-t border-line-light/80 bg-milk/55">
-            <div className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2.5 sm:px-6 lg:px-8">
-              <p className="min-w-0 text-[0.8rem] leading-[1.5] text-text-muted sm:text-[0.84rem]">
-                <span className="font-medium">Вы выбрали:</span>{' '}
-                <span className="font-extrabold text-ink">{clientSourceLabel(selectedSource)}</span>
-              </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSourcePickerOpen((value) => !value);
-                  setSourceError(null);
-                }}
-                aria-expanded={sourcePickerOpen}
-                aria-controls="chat-source-options"
-                disabled={status !== 'ready' || sourceSaving}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-line-light bg-paper px-3.5 py-1.5 text-[0.76rem] font-extrabold text-ink transition-[border-color,background-color,opacity] duration-200 hover:border-sky-deep/45 hover:bg-sky-light/40 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {sourceSaving ? 'Сохраняем…' : sourcePickerOpen ? 'Свернуть' : 'Изменить'}
-                <ArrowDown
-                  className={`text-[14px] transition-transform duration-200 ${sourcePickerOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-            </div>
-
-            {sourceError ? (
-              <p
-                role="alert"
-                className="mx-auto w-full max-w-[1240px] px-4 pb-2.5 text-[0.76rem] font-semibold leading-[1.5] text-[#9A4A12] sm:px-6 lg:px-8"
-              >
-                {sourceError}
-              </p>
-            ) : null}
+          {sourceError ? (
+            <p
+              role="alert"
+              className="mx-auto w-full max-w-[1240px] px-4 pb-2.5 text-[0.76rem] font-semibold leading-[1.5] text-err sm:px-6 lg:px-8"
+            >
+              {sourceError}
+            </p>
+          ) : null}
 
             {sourcePickerOpen ? (
               <>
@@ -471,7 +462,7 @@ export default function ChatPage() {
                   tabIndex={-1}
                   aria-label="Закрыть выбор услуги"
                   onClick={() => setSourcePickerOpen(false)}
-                  className="fixed inset-0 z-20 cursor-default bg-ink/15"
+                  className="fixed inset-0 z-20 cursor-default bg-[var(--scrim)]"
                 />
                 <div
                   id="chat-source-options"
@@ -523,7 +514,6 @@ export default function ChatPage() {
                 </div>
               </>
             ) : null}
-          </div>
         </div>
 
         {/* Область сообщений — занимает всю оставшуюся высоту экрана */}
@@ -548,7 +538,7 @@ export default function ChatPage() {
 
             {status === 'error' ? (
               <div className="my-auto flex flex-col items-center justify-center gap-3 px-4 py-6 text-center">
-                <span className="grid h-12 w-12 place-items-center rounded-[16px] bg-musk/25 text-[#8A4A0F]">
+                <span className="grid h-12 w-12 place-items-center rounded-[16px] bg-musk/25 text-warn">
                   <RefreshGlyph />
                 </span>
                 <p className="text-[0.95rem] font-bold text-ink">Не удалось открыть чат</p>
@@ -642,7 +632,7 @@ export default function ChatPage() {
         </div>
 
         {syncError && status === 'ready' ? (
-          <div className="relative z-20 shrink-0 border-t border-musk/30 bg-musk/15 px-4 py-2 text-center text-[0.78rem] font-semibold text-[#7A3E0A]">
+          <div className="relative z-20 shrink-0 border-t border-musk/30 bg-musk/15 px-4 py-2 text-center text-[0.78rem] font-semibold text-warn">
             {syncError}
           </div>
         ) : null}
@@ -674,7 +664,7 @@ export default function ChatPage() {
                   <div className="grid gap-3 sm:grid-cols-2">
                     <div>
                       <label htmlFor="chat-name" className="mb-1.5 block text-[0.8rem] font-extrabold text-ink">
-                        Как к вам обращаться <span className="text-[#B45A14]">*</span>
+                        Как к вам обращаться <span className="text-req">*</span>
                       </label>
                       <input
                         ref={nameRef}
@@ -694,7 +684,7 @@ export default function ChatPage() {
                         className={`input-field ${fieldErrors.name ? 'input-field-error' : ''}`}
                       />
                       {fieldErrors.name ? (
-                        <p id="chat-name-error" className="mt-1.5 text-[0.78rem] font-semibold text-[#9A4A12]">
+                        <p id="chat-name-error" className="mt-1.5 text-[0.78rem] font-semibold text-err">
                           {fieldErrors.name}
                         </p>
                       ) : null}
@@ -702,7 +692,7 @@ export default function ChatPage() {
 
                     <div>
                       <label htmlFor="chat-contact" className="mb-1.5 block text-[0.8rem] font-extrabold text-ink">
-                        Контакт для связи <span className="text-[#B45A14]">*</span>
+                        Контакт для связи <span className="text-req">*</span>
                       </label>
                       <input
                         ref={contactRef}
@@ -724,7 +714,7 @@ export default function ChatPage() {
                         className={`input-field ${fieldErrors.contact ? 'input-field-error' : ''}`}
                       />
                       {fieldErrors.contact ? (
-                        <p id="chat-contact-error" className="mt-1.5 text-[0.78rem] font-semibold text-[#9A4A12]">
+                        <p id="chat-contact-error" className="mt-1.5 text-[0.78rem] font-semibold text-err">
                           {fieldErrors.contact}
                         </p>
                       ) : null}
@@ -746,7 +736,7 @@ export default function ChatPage() {
                 <div className={!hasRequest || isClosed ? 'mt-3' : ''}>
                   <div className="mb-1.5 flex items-center justify-between gap-3">
                     <label htmlFor="chat-message" className="text-[0.8rem] font-extrabold text-ink">
-                      {hasRequest ? 'Сообщение' : 'Опишите задачу'} <span className="text-[#B45A14]">*</span>
+                      {hasRequest ? 'Сообщение' : 'Опишите задачу'} <span className="text-req">*</span>
                     </label>
                     <span className="font-mono text-[0.56rem] font-medium uppercase tracking-[0.1em] text-text-muted/70">
                       {body.length} / {MAX_MESSAGE_LENGTH}
@@ -776,7 +766,7 @@ export default function ChatPage() {
                     }`}
                   />
                   {fieldErrors.body ? (
-                    <p id="chat-message-error" className="mt-1.5 text-[0.78rem] font-semibold text-[#9A4A12]">
+                    <p id="chat-message-error" className="mt-1.5 text-[0.78rem] font-semibold text-err">
                       {fieldErrors.body}
                     </p>
                   ) : null}
@@ -785,7 +775,7 @@ export default function ChatPage() {
                 {formError ? (
                   <p
                     role="alert"
-                    className="mt-3 rounded-[14px] border border-musk/50 bg-musk/15 px-3.5 py-3 text-[0.84rem] font-semibold leading-[1.55] text-[#7A3E0A]"
+                    className="mt-3 rounded-[14px] border border-musk/50 bg-musk/15 px-3.5 py-3 text-[0.84rem] font-semibold leading-[1.55] text-warn"
                   >
                     {formError}
                   </p>

@@ -86,10 +86,10 @@ function StatCard({
   variant: 'dark' | 'sky' | 'plain' | 'amber';
 }) {
   const styles: Record<typeof variant, string> = {
-    dark: 'border-ink bg-ink text-milk',
-    sky: 'border-sky-deep/20 bg-[linear-gradient(160deg,#FFFBF4_0%,#E2F4FF_100%)] text-ink',
+    dark: 'palette-ink border-ink bg-ink text-milk',
+    sky: 'border-sky-deep/20 bg-[linear-gradient(160deg,var(--stat-sky-1)_0%,var(--stat-sky-2)_100%)] text-ink',
     plain: 'border-line-light bg-paper text-ink',
-    amber: 'border-musk/35 bg-[linear-gradient(160deg,#FFFBF4_0%,#FFEBD2_100%)] text-ink',
+    amber: 'border-musk/35 bg-[linear-gradient(160deg,var(--stat-amber-1)_0%,var(--stat-amber-2)_100%)] text-ink',
   };
   return (
     <div className={`relative overflow-hidden rounded-[22px] border p-4 shadow-soft sm:p-5 ${styles[variant]}`}>
@@ -380,7 +380,7 @@ export default function AdminLinksPage() {
 
       {loadError && !overview ? (
         <div className="mt-8 flex flex-col items-center justify-center rounded-[26px] border border-line-light bg-paper px-6 py-16 text-center shadow-soft">
-          <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-musk/25 text-[26px] text-[#8A4A0F]">
+          <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-musk/25 text-[26px] text-warn">
             <AlertIcon />
           </span>
           <p className="mt-4 font-display text-[1.15rem] font-semibold text-ink">Трекер не отвечает</p>
@@ -410,7 +410,7 @@ export default function AdminLinksPage() {
       {overview ? (
         <>
           {syncError ? (
-            <p className="mt-4 rounded-[14px] border border-musk/45 bg-musk/15 px-3.5 py-2.5 text-[0.8rem] font-semibold text-[#7A3E0A]">
+            <p className="mt-4 rounded-[14px] border border-musk/45 bg-musk/15 px-3.5 py-2.5 text-[0.8rem] font-semibold text-warn">
               Не удалось обновить данные трекера. Показана последняя загруженная статистика.
             </p>
           ) : null}
@@ -456,7 +456,7 @@ export default function AdminLinksPage() {
                     <div key={item.date} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5">
                       <span
                         className={`font-mono text-[0.54rem] font-semibold leading-none ${
-                          item.count > 0 ? (isToday ? 'text-[#9A5A16]' : 'text-text-muted/80') : 'text-transparent'
+                          item.count > 0 ? (isToday ? 'text-warn' : 'text-text-muted/80') : 'text-transparent'
                         }`}
                         aria-hidden="true"
                       >
@@ -477,7 +477,7 @@ export default function AdminLinksPage() {
                       </div>
                       <span
                         className={`h-4 shrink-0 font-mono text-[0.54rem] font-semibold leading-none ${
-                          isToday ? 'text-[#9A5A16]' : 'text-text-muted/60'
+                          isToday ? 'text-warn' : 'text-text-muted/75'
                         }`}
                         aria-hidden={!showLabel}
                       >
@@ -487,7 +487,7 @@ export default function AdminLinksPage() {
                   );
                 })}
               </div>
-              <div className="mt-2 flex items-center justify-between font-mono text-[0.54rem] font-medium uppercase tracking-[0.1em] text-text-muted/55">
+              <div className="mt-2 flex items-center justify-between font-mono text-[0.54rem] font-medium uppercase tracking-[0.1em] text-text-muted/70">
                 <span>{daily[0] ? dayFull(daily[0].date) : ''}</span>
                 <span>Сегодня</span>
               </div>
@@ -508,7 +508,7 @@ export default function AdminLinksPage() {
                       <li key={item.id}>
                         <div className="flex items-baseline justify-between gap-3">
                           <span className="min-w-0 truncate text-[0.84rem] font-bold text-ink">
-                            <span className="mr-2 font-mono text-[0.58rem] font-semibold text-text-muted/60">0{index + 1}</span>
+                            <span className="mr-2 font-mono text-[0.58rem] font-semibold text-text-muted/75">0{index + 1}</span>
                             {item.title}
                           </span>
                           <span className="shrink-0 font-mono text-[0.64rem] font-semibold text-ink/75">
@@ -521,7 +521,7 @@ export default function AdminLinksPage() {
                             style={{ width: `${Math.max(5, Math.round((item.clicks_total / maxTopLinkClicks) * 100))}%` }}
                           />
                         </div>
-                        <p className="mt-1 truncate font-mono text-[0.55rem] font-medium text-text-muted/65">
+                        <p className="mt-1 truncate font-mono text-[0.55rem] font-medium text-text-muted/75">
                           /r/{item.code} · сегодня {item.clicks_today}
                         </p>
                       </li>
@@ -581,7 +581,7 @@ export default function AdminLinksPage() {
               <form ref={formRef} onSubmit={createLink} noValidate className="mt-5 space-y-4">
                 <div>
                   <label htmlFor="link-title" className="mb-1.5 block text-[0.8rem] font-extrabold text-ink">
-                    Название <span className="text-[#B45A14]">*</span>
+                    Название <span className="text-req">*</span>
                   </label>
                   <input
                     ref={titleRef}
@@ -596,7 +596,7 @@ export default function AdminLinksPage() {
                     aria-describedby={formErrors.title ? 'link-title-error' : undefined}
                   />
                   {formErrors.title ? (
-                    <p id="link-title-error" className="mt-1.5 text-[0.78rem] font-semibold text-[#9A4A12]">
+                    <p id="link-title-error" className="mt-1.5 text-[0.78rem] font-semibold text-err">
                       {formErrors.title}
                     </p>
                   ) : null}
@@ -604,7 +604,7 @@ export default function AdminLinksPage() {
 
                 <div>
                   <label htmlFor="link-code" className="mb-1.5 block text-[0.8rem] font-extrabold text-ink">
-                    Код ссылки <span className="text-[#B45A14]">*</span>
+                    Код ссылки <span className="text-req">*</span>
                   </label>
                   <input
                     ref={codeRef}
@@ -625,7 +625,7 @@ export default function AdminLinksPage() {
                     aria-describedby={formErrors.code ? 'link-code-error' : 'link-code-hint'}
                   />
                   {formErrors.code ? (
-                    <p id="link-code-error" className="mt-1.5 text-[0.78rem] font-semibold text-[#9A4A12]">
+                    <p id="link-code-error" className="mt-1.5 text-[0.78rem] font-semibold text-err">
                       {formErrors.code}
                     </p>
                   ) : (
@@ -637,7 +637,7 @@ export default function AdminLinksPage() {
 
                 <div>
                   <label htmlFor="link-target" className="mb-1.5 block text-[0.8rem] font-extrabold text-ink">
-                    Целевой URL <span className="text-[#B45A14]">*</span>
+                    Целевой URL <span className="text-req">*</span>
                   </label>
                   <input
                     ref={urlRef}
@@ -656,7 +656,7 @@ export default function AdminLinksPage() {
                     aria-describedby={formErrors.target_url ? 'link-target-error' : 'link-target-hint'}
                   />
                   {formErrors.target_url ? (
-                    <p id="link-target-error" className="mt-1.5 text-[0.78rem] font-semibold text-[#9A4A12]">
+                    <p id="link-target-error" className="mt-1.5 text-[0.78rem] font-semibold text-err">
                       {formErrors.target_url}
                     </p>
                   ) : (
@@ -667,13 +667,13 @@ export default function AdminLinksPage() {
                 </div>
 
                 {formErrors.form ? (
-                  <p role="alert" className="rounded-[14px] border border-musk/50 bg-musk/15 px-3.5 py-3 text-[0.82rem] font-semibold leading-[1.55] text-[#7A3E0A]">
+                  <p role="alert" className="rounded-[14px] border border-musk/50 bg-musk/15 px-3.5 py-3 text-[0.82rem] font-semibold leading-[1.55] text-warn">
                     {formErrors.form}
                   </p>
                 ) : null}
 
                 {successMessage ? (
-                  <p role="status" className="flex items-start gap-2 rounded-[14px] border border-[#65A46B]/35 bg-[#EAF8EF] px-3.5 py-3 text-[0.8rem] font-bold leading-[1.55] text-[#1B6B3D]">
+                  <p role="status" className="flex items-start gap-2 rounded-[14px] border border-ok/35 bg-ok-bg px-3.5 py-3 text-[0.8rem] font-bold leading-[1.55] text-ok">
                     <Check className="mt-0.5 shrink-0 text-[15px]" />
                     <span className="break-all">{successMessage}</span>
                   </p>
@@ -710,7 +710,7 @@ export default function AdminLinksPage() {
               </div>
 
               {actionError ? (
-                <p role="alert" className="mt-4 rounded-[14px] border border-musk/50 bg-musk/15 px-3.5 py-3 text-[0.82rem] font-semibold leading-[1.55] text-[#7A3E0A]">
+                <p role="alert" className="mt-4 rounded-[14px] border border-musk/50 bg-musk/15 px-3.5 py-3 text-[0.82rem] font-semibold leading-[1.55] text-warn">
                   {actionError}
                 </p>
               ) : null}
@@ -744,7 +744,7 @@ export default function AdminLinksPage() {
                           <div className="flex min-w-0 items-start gap-2.5">
                             <span
                               className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                                link.is_active ? 'bg-[#3C9460] shadow-[0_0_0_3px_rgba(101,164,107,0.18)]' : 'bg-text-muted/35'
+                                link.is_active ? 'bg-ok shadow-[0_0_0_3px_rgba(101,164,107,0.18)]' : 'bg-text-muted/35'
                               }`}
                               aria-hidden="true"
                             />
@@ -786,7 +786,7 @@ export default function AdminLinksPage() {
                                   setConfirmDeleteId(link.id);
                                 }}
                                 disabled={isDeleting || deletingId !== null}
-                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-light text-[16px] text-text-muted transition-[border-color,color,background-color] duration-200 hover:border-[#C77A26]/50 hover:bg-musk/15 hover:text-[#8A4A0F] disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-line-light text-[16px] text-text-muted transition-[border-color,color,background-color] duration-200 hover:border-warn/50 hover:bg-musk/15 hover:text-warn disabled:cursor-not-allowed disabled:opacity-50"
                                 aria-label={`Удалить ссылку ${link.title}`}
                                 title="Удалить ссылку"
                               >
@@ -798,7 +798,7 @@ export default function AdminLinksPage() {
 
                         {isConfirming ? (
                           <div className="mt-3 flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] border border-musk/45 bg-musk/15 px-3.5 py-2.5">
-                            <p className="text-[0.8rem] font-bold text-[#7A3E0A]">
+                            <p className="text-[0.8rem] font-bold text-warn">
                               Удалить ссылку? История кликов сохранится в статистике.
                             </p>
                             <div className="flex items-center gap-2">
@@ -838,7 +838,7 @@ export default function AdminLinksPage() {
                             onClick={() => void copyLink(link)}
                             className={`inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-[0.74rem] font-bold transition-[border-color,background-color,color] duration-200 ${
                               isCopied
-                                ? 'border-[#65A46B]/35 bg-[#EAF8EF] text-[#1B6B3D]'
+                                ? 'border-ok/35 bg-ok-bg text-ok'
                                 : 'border-line-light bg-paper text-ink/75 hover:border-ink/25 hover:text-ink'
                             }`}
                           >
@@ -848,7 +848,7 @@ export default function AdminLinksPage() {
                         </div>
 
                         <div className="mt-3 rounded-[14px] border border-line-light bg-paper/70 px-3 py-2.5">
-                          <p className="font-mono text-[0.54rem] font-semibold uppercase tracking-[0.1em] text-text-muted/65">
+                          <p className="font-mono text-[0.54rem] font-semibold uppercase tracking-[0.1em] text-text-muted/75">
                             Ведёт на
                           </p>
                           {/^https?:\/\//i.test(link.target_url) ? (
@@ -868,19 +868,19 @@ export default function AdminLinksPage() {
 
                         <dl className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
                           <div className="flex items-baseline gap-1.5">
-                            <dt className="font-mono text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-text-muted/65">
+                            <dt className="font-mono text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-text-muted/75">
                               Кликов:
                             </dt>
                             <dd className="font-display text-[0.9rem] font-bold tracking-[-0.03em] text-ink">{link.clicks_total}</dd>
                           </div>
                           <div className="flex items-baseline gap-1.5">
-                            <dt className="font-mono text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-text-muted/65">
+                            <dt className="font-mono text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-text-muted/75">
                               Сегодня:
                             </dt>
                             <dd className="font-display text-[0.9rem] font-bold tracking-[-0.03em] text-ink">{link.clicks_today}</dd>
                           </div>
                           <div className="flex items-baseline gap-1.5">
-                            <dt className="font-mono text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-text-muted/65">
+                            <dt className="font-mono text-[0.55rem] font-semibold uppercase tracking-[0.1em] text-text-muted/75">
                               Последний переход:
                             </dt>
                             <dd className="text-[0.78rem] font-bold text-ink/75">{formatDateTime(link.last_click_at)}</dd>

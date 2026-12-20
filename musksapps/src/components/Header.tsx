@@ -3,6 +3,7 @@ import { generalSources, navItems, site } from '../content';
 import { ChatLink } from './ChatLink';
 import { ArrowRight, ArrowUpRight, CloseIcon, MenuIcon, TelegramIcon } from './Icons';
 import { Logo } from './Logo';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Header() {
   const [open, setOpen] = useState(false);
@@ -88,7 +89,7 @@ export function Header() {
   return (
     <>
       <header
-        className={`sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
+        className={`palette-ink sticky top-0 z-50 border-b transition-[background-color,border-color,box-shadow] duration-300 ${
           scrolled
             ? 'border-white/10 bg-ink/90 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.75)] backdrop-blur-xl'
             : 'border-white/[0.07] bg-ink/75 backdrop-blur-xl'
@@ -113,6 +114,7 @@ export function Header() {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <ThemeToggle variant="dark" />
             <ChatLink
               source={generalSources.header}
               className="btn-primary btn-sky hidden !min-h-[44px] !px-5 !text-[0.86rem] sm:inline-flex"
@@ -143,7 +145,7 @@ export function Header() {
           role="dialog"
           aria-modal="true"
           aria-label="Меню сайта"
-          className="mobile-menu fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-ink text-milk lg:hidden"
+          className="mobile-menu palette-ink fixed inset-0 z-[80] flex flex-col overflow-y-auto bg-ink text-milk lg:hidden"
         >
           <div className="pointer-events-none absolute inset-0 bg-grid-dark opacity-70" aria-hidden="true" />
           <div
@@ -155,17 +157,20 @@ export function Header() {
             aria-hidden="true"
           />
 
-          <div className="wrap relative flex h-[72px] shrink-0 items-center justify-between">
+          <div className="wrap relative flex h-[72px] shrink-0 items-center justify-between gap-3">
             <Logo onClick={() => closeMenu()} />
-            <button
-              ref={closeButtonRef}
-              type="button"
-              onClick={() => closeMenu(true)}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-[1.35rem] text-milk transition duration-200 hover:border-sky/60 hover:bg-sky/10 hover:text-sky active:scale-95"
-              aria-label="Закрыть меню"
-            >
-              <CloseIcon />
-            </button>
+            <div className="flex items-center gap-2">
+              <ThemeToggle variant="dark" />
+              <button
+                ref={closeButtonRef}
+                type="button"
+                onClick={() => closeMenu(true)}
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-[1.35rem] text-milk transition duration-200 hover:border-sky/60 hover:bg-sky/10 hover:text-sky active:scale-95"
+                aria-label="Закрыть меню"
+              >
+                <CloseIcon />
+              </button>
+            </div>
           </div>
 
           <div className="wrap relative flex flex-1 flex-col justify-center py-8">

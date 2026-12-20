@@ -172,7 +172,7 @@ export function Cases() {
   };
 
   return (
-    <section id="cases" className="relative isolate overflow-hidden bg-ink py-20 text-milk sm:py-24 lg:py-32">
+    <section id="cases" className="palette-ink relative isolate overflow-hidden bg-ink py-20 text-milk sm:py-24 lg:py-32">
       <div className="pointer-events-none absolute inset-0 bg-grid-dark opacity-50" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -left-48 top-32 h-[560px] w-[560px] rounded-full bg-[radial-gradient(circle,rgba(46,155,214,0.22),rgba(46,155,214,0)_66%)]"

@@ -25,7 +25,7 @@ function ArrowUp({ className = '' }: { className?: string }) {
 
 export function Footer() {
   return (
-    <footer className="relative isolate overflow-hidden bg-ink text-milk">
+    <footer className="palette-ink relative isolate overflow-hidden bg-ink text-milk">
       <div className="pointer-events-none absolute inset-0 bg-grid-dark opacity-40" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -bottom-40 left-1/3 h-[460px] w-[720px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,rgba(46,155,214,0.18),rgba(46,155,214,0)_66%)]"

@@ -2,6 +2,7 @@ import type { Config } from 'tailwindcss';
 
 export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
@@ -18,6 +19,11 @@ export default {
         'text-muted': 'rgb(var(--text-muted-rgb) / <alpha-value>)',
         'line-dark': 'var(--line-dark)',
         'line-light': 'var(--line-light)',
+        ok: 'rgb(var(--ok-rgb) / <alpha-value>)',
+        'ok-bg': 'rgb(var(--ok-bg-rgb) / <alpha-value>)',
+        warn: 'rgb(var(--warn-rgb) / <alpha-value>)',
+        err: 'rgb(var(--err-rgb) / <alpha-value>)',
+        req: 'rgb(var(--req-rgb) / <alpha-value>)',
       },
       fontFamily: {
         display: ['Unbounded', 'Manrope', 'system-ui', 'sans-serif'],
@@ -25,12 +31,12 @@ export default {
         mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       boxShadow: {
-        soft: '0 2px 4px rgba(24,25,28,0.03), 0 18px 44px -22px rgba(24,25,28,0.16)',
-        'soft-lg': '0 4px 8px rgba(24,25,28,0.04), 0 34px 70px -28px rgba(46,155,214,0.30)',
-        sky: '0 24px 70px -24px rgba(46,155,214,0.48)',
-        amber: '0 24px 60px -26px rgba(255,179,92,0.42)',
-        float: '0 22px 55px -18px rgba(15,17,21,0.45), 0 6px 18px -8px rgba(15,17,21,0.25)',
-        inset: 'inset 0 1px 0 rgba(255,255,255,0.08)',
+        soft: 'var(--shadow-soft)',
+        'soft-lg': 'var(--shadow-soft-lg)',
+        sky: 'var(--shadow-sky)',
+        amber: 'var(--shadow-amber)',
+        float: 'var(--shadow-float)',
+        inset: 'var(--shadow-inset)',
       },
       borderRadius: {
         '4xl': '2rem',

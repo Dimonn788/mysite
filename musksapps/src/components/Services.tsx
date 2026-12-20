@@ -40,7 +40,7 @@ export function Services() {
                     <ServiceIconGlyph name={service.icon} />
                   </span>
                   <span
-                    className="font-mono text-[0.68rem] font-semibold tracking-[0.18em] text-text-muted/55"
+                    className="font-mono text-[0.68rem] font-semibold tracking-[0.18em] text-text-muted/55 dark:text-text-muted/70"
                     aria-hidden="true"
                   >
                     0{index + 1}

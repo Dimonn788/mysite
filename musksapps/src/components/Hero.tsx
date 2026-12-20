@@ -229,7 +229,7 @@ function HeroMock() {
 
 export function Hero() {
   return (
-    <section id="top" className="hero relative isolate overflow-hidden bg-ink text-milk">
+    <section id="top" className="hero palette-ink relative isolate overflow-hidden bg-ink text-milk">
       {/* Фон: сетка, свечения, зерно */}
       <div className="pointer-events-none absolute inset-0 bg-grid-dark opacity-80" aria-hidden="true" />
       <div

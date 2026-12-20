@@ -5,7 +5,7 @@ import { SectionHeader } from './SectionHeader';
 
 export function Advantages() {
   return (
-    <section id="why" className="relative isolate overflow-hidden bg-ink py-20 text-milk sm:py-24 lg:py-32">
+    <section id="why" className="palette-ink relative isolate overflow-hidden bg-ink py-20 text-milk sm:py-24 lg:py-32">
       <div className="pointer-events-none absolute inset-0 bg-grid-dark opacity-45" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -right-44 top-0 h-[600px] w-[600px] rounded-full bg-[radial-gradient(circle,rgba(46,155,214,0.26),rgba(46,155,214,0)_66%)]"

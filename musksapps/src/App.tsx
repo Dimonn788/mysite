@@ -11,6 +11,7 @@ import {
 import { AdminAuthProvider, AdminBootScreen, useAdminAuth } from './admin/AdminAuth';
 import AdminLayout from './admin/AdminLayout';
 import { LogoMark } from './components/Logo';
+import { ThemeToggle } from './components/ThemeToggle';
 import { site } from './content';
 import AdminLinksPage from './pages/AdminLinksPage';
 import AdminLoginPage from './pages/AdminLoginPage';
@@ -55,6 +56,9 @@ function RequireAdmin() {
 function NotFoundPage() {
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-milk px-5 py-16 font-sans text-text-dark">
+      <div className="absolute right-4 top-4 z-10 sm:right-6 sm:top-6">
+        <ThemeToggle variant="adaptive" />
+      </div>
       <div className="pointer-events-none absolute inset-0 bg-grid-light opacity-60 [mask-image:radial-gradient(ellipse_at_center,black,transparent_76%)]" aria-hidden="true" />
       <div
         className="pointer-events-none absolute -right-32 -top-32 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(155,216,255,0.5),rgba(155,216,255,0)_66%)]"

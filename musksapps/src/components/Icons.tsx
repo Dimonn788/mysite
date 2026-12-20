@@ -50,6 +50,31 @@ export function ArrowDown(props: IconProps) {
   );
 }
 
+export function ChevronsUpDown(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="m7 9 5-5 5 5M7 15l5 5 5-5" />
+    </Svg>
+  );
+}
+
+export function SunIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <circle cx="12" cy="12" r="4.2" />
+      <path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.5 1.5M17.1 17.1l1.5 1.5M18.6 5.4l-1.5 1.5M6.9 17.1l-1.5 1.5" />
+    </Svg>
+  );
+}
+
+export function MoonIcon(props: IconProps) {
+  return (
+    <Svg {...props}>
+      <path d="M20.2 14.3A8.3 8.3 0 0 1 9.7 3.8a8.4 8.4 0 1 0 10.5 10.5Z" />
+    </Svg>
+  );
+}
+
 export function Check(props: IconProps) {
   return (
     <Svg {...props}>

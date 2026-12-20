@@ -40,8 +40,8 @@ const FILTERS: Array<{ key: FilterKey; label: string }> = [
 
 const STATUS_META: Record<RequestStatus, { label: string; className: string; dot: string }> = {
   new: { label: 'Новая', className: 'border-sky-deep/25 bg-sky-light/70 text-ink', dot: 'bg-sky-deep' },
-  in_progress: { label: 'В работе', className: 'border-musk/50 bg-musk/25 text-[#7A3E0A]', dot: 'bg-[#C77A26]' },
-  answered: { label: 'Отвечена', className: 'border-[#65A46B]/30 bg-[#EAF8EF] text-[#1B6B3D]', dot: 'bg-[#3C9460]' },
+  in_progress: { label: 'В работе', className: 'border-musk/50 bg-musk/25 text-warn', dot: 'bg-warn' },
+  answered: { label: 'Отвечена', className: 'border-ok/30 bg-ok-bg text-ok', dot: 'bg-ok' },
   closed: { label: 'Закрыта', className: 'border-line-light bg-milk text-text-muted', dot: 'bg-text-muted/50' },
 };
 
@@ -154,7 +154,7 @@ function RequestListItem({
               <span className="h-2 w-2 shrink-0 rounded-full bg-sky-deep shadow-[0_0_0_3px_rgba(155,216,255,0.55)]" aria-hidden="true" />
             ) : null}
             <span className="truncate text-[0.94rem] font-extrabold tracking-[-0.015em] text-ink">{item.name}</span>
-            <span className="shrink-0 font-mono text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-text-muted/65">
+            <span className="shrink-0 font-mono text-[0.58rem] font-semibold uppercase tracking-[0.08em] text-text-muted/75">
               #{item.id}
             </span>
           </div>
@@ -170,7 +170,7 @@ function RequestListItem({
               {item.unread_count}
             </span>
           ) : null}
-          <span className="min-w-0 flex-1 truncate font-mono text-[0.56rem] font-medium uppercase tracking-[0.08em] text-text-muted/65">
+          <span className="min-w-0 flex-1 truncate font-mono text-[0.56rem] font-medium uppercase tracking-[0.08em] text-text-muted/75">
             {item.source_title}
           </span>
         </div>
@@ -520,7 +520,7 @@ export default function AdminRequestsPage() {
 
             {!listLoading && listError ? (
               <div className="flex flex-col items-center justify-center gap-3 px-4 py-12 text-center">
-                <span className="grid h-12 w-12 place-items-center rounded-[16px] bg-musk/25 text-[#8A4A0F]">
+                <span className="grid h-12 w-12 place-items-center rounded-[16px] bg-musk/25 text-warn">
                   <AlertIcon />
                 </span>
                 <p className="text-[0.92rem] font-bold text-ink">Не удалось загрузить заявки</p>
@@ -574,7 +574,7 @@ export default function AdminRequestsPage() {
             ) : null}
 
             {listSyncError ? (
-              <p className="mt-3 px-2 text-center text-[0.76rem] font-semibold text-[#7A3E0A]">
+              <p className="mt-3 px-2 text-center text-[0.76rem] font-semibold text-warn">
                 Не удалось обновить список. Попробуем через несколько секунд.
               </p>
             ) : null}
@@ -602,7 +602,7 @@ export default function AdminRequestsPage() {
 
           {hasDetailRoute && invalidId ? (
             <div className="flex h-full flex-col items-center justify-center px-6 py-16 text-center">
-              <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-musk/25 text-[#8A4A0F]">
+              <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-musk/25 text-warn">
                 <AlertIcon />
               </span>
               <p className="mt-4 font-display text-[1.1rem] font-semibold text-ink">Некорректный номер заявки</p>
@@ -628,7 +628,7 @@ export default function AdminRequestsPage() {
 
           {hasDetailRoute && !invalidId && detailError && !detail ? (
             <div className="flex h-full flex-col items-center justify-center px-6 py-16 text-center">
-              <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-musk/25 text-[#8A4A0F]">
+              <span className="grid h-14 w-14 place-items-center rounded-[18px] bg-musk/25 text-warn">
                 <AlertIcon />
               </span>
               <p className="mt-4 font-display text-[1.1rem] font-semibold text-ink">Не удалось открыть заявку</p>
@@ -711,7 +711,7 @@ export default function AdminRequestsPage() {
                 </div>
 
                 {actionError ? (
-                  <p role="alert" className="mt-3 rounded-[12px] border border-musk/50 bg-musk/15 px-3 py-2 text-[0.8rem] font-semibold text-[#7A3E0A]">
+                  <p role="alert" className="mt-3 rounded-[12px] border border-musk/50 bg-musk/15 px-3 py-2 text-[0.8rem] font-semibold text-warn">
                     {actionError}
                   </p>
                 ) : null}
@@ -720,7 +720,7 @@ export default function AdminRequestsPage() {
               {/* Источник, контакт и метаданные */}
               <div className="shrink-0 border-b border-line-light bg-paper px-4 py-4 sm:px-5">
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)]">
-                  <div className="relative overflow-hidden rounded-[20px] bg-ink p-4 text-milk">
+                  <div className="palette-ink relative overflow-hidden rounded-[20px] bg-ink p-4 text-milk">
                     <div className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-sky/25 blur-2xl" aria-hidden="true" />
                     <div className="pointer-events-none absolute -bottom-8 -left-8 h-24 w-24 rounded-full bg-musk/15 blur-2xl" aria-hidden="true" />
                     <p className="relative font-mono text-[0.58rem] font-semibold uppercase tracking-[0.16em] text-sky">
@@ -807,15 +807,15 @@ export default function AdminRequestsPage() {
                   detail.notification.status === 'failed' ? (
                     <div className="mt-3 flex flex-col gap-3 rounded-[16px] border border-musk/50 bg-musk/15 px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
-                        <p className="flex items-center gap-2 text-[0.84rem] font-extrabold text-[#7A3E0A]">
+                        <p className="flex items-center gap-2 text-[0.84rem] font-extrabold text-warn">
                           <AlertIcon className="shrink-0 text-[16px]" />
                           Telegram: ошибка отправки
                         </p>
-                        <p className="mt-1 break-words text-[0.78rem] leading-[1.5] text-[#7A3E0A]/80">
+                        <p className="mt-1 break-words text-[0.78rem] leading-[1.5] text-warn/80">
                           {detail.notification.error ?? 'Не удалось отправить уведомление.'}
                         </p>
                         {telegramError ? (
-                          <p className="mt-1 text-[0.78rem] font-semibold text-[#7A3E0A]">{telegramError}</p>
+                          <p className="mt-1 text-[0.78rem] font-semibold text-warn">{telegramError}</p>
                         ) : null}
                       </div>
                       <button
@@ -829,8 +829,8 @@ export default function AdminRequestsPage() {
                       </button>
                     </div>
                   ) : (
-                    <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8rem] font-bold text-[#1B6B3D]">
-                      <Check className="text-[15px] text-[#3C9460]" />
+                    <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8rem] font-bold text-ok">
+                      <Check className="text-[15px] text-ok" />
                       Telegram: уведомление отправлено
                       <span className="font-mono text-[0.56rem] font-medium uppercase tracking-[0.1em] text-text-muted/70">
                         {formatDateTime(detail.notification.sent_at)}
@@ -843,7 +843,7 @@ export default function AdminRequestsPage() {
               {/* Переписка */}
               <div
                 ref={threadRef}
-                className="chat-scroll relative min-h-[180px] max-h-[420px] flex-1 overflow-y-auto bg-[linear-gradient(180deg,rgba(247,241,230,0.7)_0%,rgba(247,241,230,0.28)_100%)] px-4 py-5 sm:px-5 lg:max-h-none"
+                className="chat-scroll thread-bg relative min-h-[180px] max-h-[420px] flex-1 overflow-y-auto px-4 py-5 sm:px-5 lg:max-h-none"
                 aria-label="Переписка по заявке"
                 aria-live="polite"
               >
@@ -878,7 +878,7 @@ export default function AdminRequestsPage() {
               <form ref={formRef} onSubmit={sendReply} noValidate className="shrink-0 border-t border-line-light bg-paper p-4 sm:p-5">
                 <label htmlFor="admin-reply" className="mb-1.5 flex items-center justify-between gap-3 text-[0.82rem] font-extrabold text-ink">
                   <span>Ответ клиенту</span>
-                  <span className={`font-mono text-[0.55rem] font-medium uppercase tracking-[0.1em] ${replyTooLong ? 'text-[#9A4A12]' : 'text-text-muted/65'}`}>
+                  <span className={`font-mono text-[0.55rem] font-medium uppercase tracking-[0.1em] ${replyTooLong ? 'text-err' : 'text-text-muted/75'}`}>
                     {reply.length} / 4000
                   </span>
                 </label>
@@ -899,7 +899,7 @@ export default function AdminRequestsPage() {
                 />
 
                 {replyError ? (
-                  <p id="admin-reply-error" role="alert" className="mt-2 text-[0.8rem] font-semibold text-[#9A4A12]">
+                  <p id="admin-reply-error" role="alert" className="mt-2 text-[0.8rem] font-semibold text-err">
                     {replyError}
                   </p>
                 ) : null}

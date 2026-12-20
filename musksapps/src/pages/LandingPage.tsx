@@ -12,7 +12,7 @@ import { Services } from '../components/Services';
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen overflow-x-clip bg-ink font-sans text-text-dark antialiased">
+    <div className="min-h-screen overflow-x-clip bg-[#0f1115] font-sans text-text-dark antialiased">
       <a href="#main" className="skip-link">
         Перейти к основному содержанию
       </a>

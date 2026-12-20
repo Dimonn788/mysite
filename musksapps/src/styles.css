@@ -7,6 +7,9 @@
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
+  color-scheme: light;
+
+  /* Brand primitives (inverted in dark theme, except musk) */
   --ink: #0f1115;
   --ink-rgb: 15 17 21;
 
@@ -28,7 +31,6 @@
   --sky-deep: #2e9bd6;
   --sky-deep-rgb: 46 155 214;
 
-  /* Затемнённый sky-deep для мелкого текста на молочном фоне (контраст ≥ 4.5:1) */
   --sky-text: #1d6f9b;
   --sky-text-rgb: 29 111 155;
 
@@ -43,6 +45,208 @@
 
   --line-dark: rgba(255, 255, 255, 0.1);
   --line-light: rgba(24, 25, 28, 0.1);
+  --grid-line: rgba(24, 25, 28, 0.055);
+
+  /* Statuses */
+  --warn-rgb: 122 62 10;
+  --err-rgb: 154 74 18;
+  --req-rgb: 180 90 20;
+  --ok-rgb: 27 107 61;
+  --ok-bg-rgb: 234 248 239;
+  --ok-dot-rgb: 60 148 96;
+
+  /* Form fields */
+  --placeholder: rgba(111, 106, 99, 0.62);
+  --field-bg: rgba(247, 241, 230, 0.55);
+  --field-focus-bg: #fffbf4;
+  --field-focus-border: #2e9bd6;
+  --field-shadow: 0 0 0 4px rgba(155, 216, 255, 0.34);
+  --field-error-border: rgba(180, 90, 20, 0.6);
+  --field-error-bg: rgba(255, 179, 92, 0.1);
+  --field-hover-border: rgba(46, 155, 214, 0.32);
+
+  /* Buttons */
+  --btn-primary-bg: var(--ink);
+  --btn-primary-fg: var(--milk);
+  --btn-primary-hover-bg: #1b1f28;
+  --btn-primary-shadow: 0 16px 34px -18px rgba(15, 17, 21, 0.6);
+  --btn-primary-hover-shadow: 0 22px 42px -18px rgba(46, 155, 214, 0.48);
+
+  --btn-secondary-border: rgba(24, 25, 28, 0.16);
+  --btn-secondary-fg: var(--ink);
+  --btn-secondary-hover-border: var(--ink);
+  --btn-secondary-hover-bg: var(--ink);
+  --btn-secondary-hover-fg: var(--milk);
+  --btn-secondary-hover-shadow: 0 18px 36px -18px rgba(15, 17, 21, 0.5);
+
+  /* Panel gradients */
+  --card-feat-1: #fffbf4;
+  --card-feat-2: #f3faff;
+  --card-feat-3: #ddf2ff;
+
+  --cta-1: #fffbf4;
+  --cta-2: #f1f9fe;
+  --cta-3: #d8f0ff;
+  --cta-border: rgba(255, 255, 255, 0.7);
+
+  --stat-sky-1: #fffbf4;
+  --stat-sky-2: #e2f4ff;
+
+  --stat-amber-1: #fffbf4;
+  --stat-amber-2: #ffebd2;
+
+  --thread-gradient: linear-gradient(180deg, rgba(247, 241, 230, 0.7) 0%, rgba(247, 241, 230, 0.28) 100%);
+  --scrim: rgba(15, 17, 21, 0.15);
+
+  /* Elevation */
+  --shadow-soft: 0 2px 4px rgba(24, 25, 28, 0.03), 0 18px 44px -22px rgba(24, 25, 28, 0.16);
+  --shadow-soft-lg: 0 4px 8px rgba(24, 25, 28, 0.04), 0 34px 70px -28px rgba(46, 155, 214, 0.3);
+  --shadow-sky: 0 24px 70px -24px rgba(46, 155, 214, 0.48);
+  --shadow-amber: 0 24px 60px -26px rgba(255, 179, 92, 0.42);
+  --shadow-float: 0 22px 55px -18px rgba(15, 17, 21, 0.45), 0 6px 18px -8px rgba(15, 17, 21, 0.25);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* ===============================================================
+   DARK THEME
+   Light sections are driven by the semantic utilities
+   (bg-milk, bg-paper, text-ink, text-text-muted, border-line-light,
+   text-sky-text), so the primitives are inverted. Dark sections
+   keep the original palette via the .palette-ink scope below.
+   =============================================================== */
+
+html.dark {
+  color-scheme: dark;
+
+  --ink: #f2ede4;
+  --ink-rgb: 242 237 228;
+
+  --ink-soft: #1c222d;
+  --ink-soft-rgb: 28 34 45;
+
+  --milk: #0e1117;
+  --milk-rgb: 14 17 23;
+
+  --paper: #161a22;
+  --paper-rgb: 22 26 34;
+
+  --sky: #2a6f9c;
+  --sky-rgb: 42 111 156;
+
+  --sky-light: #1a3347;
+  --sky-light-rgb: 26 51 71;
+
+  --sky-deep: #56b9ee;
+  --sky-deep-rgb: 86 185 238;
+
+  --sky-text: #8fd3ff;
+  --sky-text-rgb: 143 211 255;
+
+  --text-dark: #f2ede4;
+  --text-dark-rgb: 242 237 228;
+
+  --text-muted: #c4bdb1;
+  --text-muted-rgb: 196 189 177;
+
+  --line-light: rgba(255, 255, 255, 0.11);
+  --grid-line: rgba(255, 255, 255, 0.055);
+
+  --warn-rgb: 255 196 128;
+  --err-rgb: 255 190 135;
+  --req-rgb: 255 179 92;
+  --ok-rgb: 126 224 160;
+  --ok-bg-rgb: 27 61 44;
+  --ok-dot-rgb: 101 212 138;
+
+  --placeholder: rgba(196, 189, 177, 0.6);
+  --field-bg: rgba(255, 255, 255, 0.045);
+  --field-focus-bg: #1c2230;
+  --field-focus-border: #56b9ee;
+  --field-shadow: 0 0 0 4px rgba(86, 185, 238, 0.25);
+  --field-error-border: rgba(255, 179, 92, 0.55);
+  --field-error-bg: rgba(255, 179, 92, 0.08);
+  --field-hover-border: rgba(86, 185, 238, 0.4);
+
+  --btn-primary-bg: #f2ede4;
+  --btn-primary-fg: #0f1115;
+  --btn-primary-hover-bg: #ffffff;
+  --btn-primary-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.65);
+  --btn-primary-hover-shadow: 0 22px 42px -18px rgba(155, 216, 255, 0.38);
+
+  --btn-secondary-border: rgba(255, 255, 255, 0.2);
+  --btn-secondary-fg: #f2ede4;
+  --btn-secondary-hover-border: #f2ede4;
+  --btn-secondary-hover-bg: #f2ede4;
+  --btn-secondary-hover-fg: #0f1115;
+  --btn-secondary-hover-shadow: 0 18px 36px -18px rgba(155, 216, 255, 0.35);
+
+  --card-feat-1: #1b2635;
+  --card-feat-2: #18212e;
+  --card-feat-3: #1d2b3a;
+
+  --cta-1: #181d27;
+  --cta-2: #152333;
+  --cta-3: #17324a;
+  --cta-border: rgba(255, 255, 255, 0.1);
+
+  --stat-sky-1: #182231;
+  --stat-sky-2: #1c2d40;
+
+  --stat-amber-1: #1c2331;
+  --stat-amber-2: #2e2419;
+
+  --thread-gradient: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%);
+  --scrim: rgba(0, 0, 0, 0.55);
+
+  --shadow-soft: 0 2px 4px rgba(0, 0, 0, 0.25), 0 18px 44px -22px rgba(0, 0, 0, 0.6);
+  --shadow-soft-lg: 0 4px 8px rgba(0, 0, 0, 0.28), 0 34px 70px -28px rgba(0, 0, 0, 0.66);
+  --shadow-sky: 0 24px 70px -24px rgba(46, 155, 214, 0.35);
+  --shadow-amber: 0 24px 60px -26px rgba(255, 179, 92, 0.28);
+  --shadow-float: 0 22px 55px -18px rgba(0, 0, 0, 0.65), 0 6px 18px -8px rgba(0, 0, 0, 0.45);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Dark sections on a light page keep their original brand palette in both themes */
+.palette-ink {
+  --ink: #0f1115;
+  --ink-rgb: 15 17 21;
+
+  --ink-soft: #171a20;
+  --ink-soft-rgb: 23 26 32;
+
+  --milk: #f7f1e6;
+  --milk-rgb: 247 241 230;
+
+  --paper: #fffbf4;
+  --paper-rgb: 255 251 244;
+
+  --sky: #9bd8ff;
+  --sky-rgb: 155 216 255;
+
+  --sky-light: #c9ecff;
+  --sky-light-rgb: 201 236 255;
+
+  --sky-deep: #2e9bd6;
+  --sky-deep-rgb: 46 155 214;
+
+  --sky-text: #1d6f9b;
+  --sky-text-rgb: 29 111 155;
+
+  --text-dark: #18191c;
+  --text-dark-rgb: 24 25 28;
+
+  --text-muted: #6f6a63;
+  --text-muted-rgb: 111 106 99;
+
+  --line-light: rgba(24, 25, 28, 0.1);
+  --grid-line: rgba(24, 25, 28, 0.055);
+
+  --warn-rgb: 122 62 10;
+  --err-rgb: 154 74 18;
+  --req-rgb: 180 90 20;
+  --ok-rgb: 27 107 61;
+  --ok-bg-rgb: 234 248 239;
+  --ok-dot-rgb: 60 148 96;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -75,8 +279,12 @@
   }
 
   ::selection {
-    background-color: var(--sky);
-    color: var(--ink);
+    background-color: #9bd8ff;
+    color: #0f1115;
+  }
+
+  html.dark .btn-sky:focus-visible {
+    outline-color: #ffffff;
   }
 
   :focus-visible {
@@ -119,8 +327,8 @@
     align-items: center;
     padding: 0.85rem 1.25rem;
     border-radius: 999px;
-    background: var(--sky);
-    color: var(--ink);
+    background: #9bd8ff;
+    color: #0f1115;
     font-size: 0.88rem;
     font-weight: 800;
     line-height: 1;
@@ -182,31 +390,31 @@
   }
 
   .btn-primary {
-    background-color: var(--ink);
-    color: var(--milk);
-    box-shadow: 0 16px 34px -18px rgba(15, 17, 21, 0.6);
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
+    box-shadow: var(--btn-primary-shadow);
   }
 
   .btn-primary:hover {
-    background-color: #1b1f28;
-    box-shadow: 0 22px 42px -18px rgba(46, 155, 214, 0.48);
+    background-color: var(--btn-primary-hover-bg);
+    box-shadow: var(--btn-primary-hover-shadow);
   }
 
   .btn-sky {
-    background-color: var(--sky);
-    color: var(--ink);
+    background-color: #9bd8ff;
+    color: #0f1115;
     box-shadow: 0 16px 36px -16px rgba(155, 216, 255, 0.55);
   }
 
   .btn-sky:hover {
-    background-color: var(--sky-light);
+    background-color: #c9ecff;
     box-shadow: 0 24px 46px -16px rgba(155, 216, 255, 0.6);
   }
 
   .btn-secondary-dark {
     border-color: rgba(255, 255, 255, 0.16);
     background-color: rgba(255, 255, 255, 0.035);
-    color: var(--milk);
+    color: #f7f1e6;
     backdrop-filter: blur(8px);
   }
 
@@ -218,16 +426,16 @@
   }
 
   .btn-secondary-light {
-    border-color: rgba(24, 25, 28, 0.16);
+    border-color: var(--btn-secondary-border);
     background-color: transparent;
-    color: var(--ink);
+    color: var(--btn-secondary-fg);
   }
 
   .btn-secondary-light:hover {
-    border-color: var(--ink);
-    background-color: var(--ink);
-    color: var(--milk);
-    box-shadow: 0 18px 36px -18px rgba(15, 17, 21, 0.5);
+    border-color: var(--btn-secondary-hover-border);
+    background-color: var(--btn-secondary-hover-bg);
+    color: var(--btn-secondary-hover-fg);
+    box-shadow: var(--btn-secondary-hover-shadow);
   }
 
   /* ── Навигация ────────────────────────────────────────────── */
@@ -273,8 +481,8 @@
 
   .bg-grid-light {
     background-image:
-      linear-gradient(to right, rgba(24, 25, 28, 0.055) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(24, 25, 28, 0.055) 1px, transparent 1px);
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
     background-size: 56px 56px;
   }
 
@@ -394,7 +602,7 @@
     padding: 0.78rem 1rem;
     border: 1px solid var(--line-light);
     border-radius: 16px;
-    background-color: rgba(247, 241, 230, 0.55);
+    background-color: var(--field-bg);
     color: var(--text-dark);
     font-family: 'Manrope', ui-sans-serif, system-ui, sans-serif;
     font-size: 0.94rem;
@@ -407,25 +615,29 @@
   }
 
   .input-field::placeholder {
-    color: rgba(111, 106, 99, 0.62);
+    color: var(--placeholder);
     font-weight: 500;
   }
 
   .input-field:hover {
-    border-color: rgba(46, 155, 214, 0.32);
+    border-color: var(--field-hover-border);
   }
 
   .input-field:focus {
     outline: none;
-    border-color: var(--sky-deep);
-    background-color: var(--paper);
-    box-shadow: 0 0 0 4px rgba(155, 216, 255, 0.34);
+    border-color: var(--field-focus-border);
+    background-color: var(--field-focus-bg);
+    box-shadow: var(--field-shadow);
   }
 
   .input-field-error,
   .input-field-error:hover {
-    border-color: rgba(180, 90, 20, 0.6);
-    background-color: rgba(255, 179, 92, 0.1);
+    border-color: var(--field-error-border);
+    background-color: var(--field-error-bg);
+  }
+
+  .thread-bg {
+    background-image: var(--thread-gradient);
   }
 
   .chat-scroll {

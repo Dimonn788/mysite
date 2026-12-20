@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AdminBootScreen, useAdminAuth } from '../admin/AdminAuth';
 import { ArrowRight, ChartIcon, InboxIcon, LockIcon, ShieldIcon } from '../components/Icons';
 import { Logo } from '../components/Logo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { site } from '../content';
 import { ApiError } from '../lib/api';
 
@@ -63,7 +64,7 @@ export default function AdminLoginPage() {
   return (
     <div className="min-h-screen bg-milk font-sans text-text-dark antialiased lg:grid lg:grid-cols-[0.92fr_1.08fr]">
       {/* Брендовая тёмная панель */}
-      <aside className="relative isolate flex flex-col justify-between overflow-hidden bg-ink px-5 py-7 text-milk sm:px-8 sm:py-9 lg:min-h-screen lg:px-12 lg:py-12">
+      <aside className="palette-ink relative isolate flex flex-col justify-between overflow-hidden bg-ink px-5 py-7 text-milk sm:px-8 sm:py-9 lg:min-h-screen lg:px-12 lg:py-12">
         <div className="pointer-events-none absolute inset-0 bg-grid-dark opacity-50" aria-hidden="true" />
         <div
           className="pointer-events-none absolute -right-32 -top-32 h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(46,155,214,0.3),rgba(46,155,214,0)_66%)]"
@@ -109,7 +110,7 @@ export default function AdminLoginPage() {
           })}
         </ul>
 
-        <div className="relative mt-8 flex flex-wrap items-center justify-between gap-2 font-mono text-[0.58rem] font-medium uppercase tracking-[0.16em] text-milk/40">
+        <div className="relative mt-8 flex flex-wrap items-center justify-between gap-2 font-mono text-[0.58rem] font-medium uppercase tracking-[0.16em] text-milk/55">
           <span>musksapps.layero.app / admin</span>
           <span className="hidden sm:inline">© {site.year} {site.name}</span>
         </div>
@@ -130,9 +131,12 @@ export default function AdminLoginPage() {
                 <span className="h-1.5 w-1.5 rounded-[2px] bg-musk" aria-hidden="true" />
                 // Вход
               </p>
-              <span className="grid h-10 w-10 place-items-center rounded-[13px] bg-sky-light text-[20px] text-ink">
-                <LockIcon />
-              </span>
+              <div className="flex items-center gap-2">
+                <ThemeToggle variant="adaptive" className="!h-10 !w-10 !text-[16px] sm:!h-11 sm:!w-11" />
+                <span className="grid h-10 w-10 place-items-center rounded-[13px] bg-sky-light text-[20px] text-ink">
+                  <LockIcon />
+                </span>
+              </div>
             </div>
 
             <h2 className="relative mt-4 font-display text-[1.72rem] font-semibold leading-[1.12] tracking-[-0.04em] text-ink sm:text-[1.95rem]">
@@ -200,7 +204,7 @@ export default function AdminLoginPage() {
                 <p
                   id="admin-login-error"
                   role="alert"
-                  className="rounded-[14px] border border-musk/50 bg-musk/15 px-3.5 py-3 text-[0.84rem] font-semibold leading-[1.55] text-[#7A3E0A]"
+                  className="rounded-[14px] border border-musk/50 bg-musk/15 px-3.5 py-3 text-[0.84rem] font-semibold leading-[1.55] text-warn"
                 >
                   {error}
                 </p>

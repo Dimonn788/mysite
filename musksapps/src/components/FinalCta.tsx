@@ -8,7 +8,7 @@ export function FinalCta() {
     <section id="contact" className="relative isolate overflow-hidden bg-milk pb-20 pt-2 text-text-dark sm:pb-24 lg:pb-28">
       <div className="wrap">
         <Reveal>
-          <div className="relative overflow-hidden rounded-[32px] border border-white/70 bg-[linear-gradient(135deg,#FFFBF4_0%,#F1F9FE_42%,#D8F0FF_100%)] p-6 shadow-[0_44px_110px_-54px_rgba(46,155,214,0.55)] sm:rounded-[44px] sm:p-10 lg:p-14 xl:p-16">
+          <div className="relative overflow-hidden rounded-[32px] border border-[var(--cta-border)] bg-[linear-gradient(135deg,var(--cta-1)_0%,var(--cta-2)_42%,var(--cta-3)_100%)] p-6 shadow-[0_44px_110px_-54px_rgba(46,155,214,0.55)] sm:rounded-[44px] sm:p-10 lg:p-14 xl:p-16">
             {/* Фон панели: сетка, свечения, зерно */}
             <div className="pointer-events-none absolute inset-0 bg-grid-light opacity-70 [mask-image:radial-gradient(ellipse_at_center,black,transparent_78%)]" aria-hidden="true" />
             <div
@@ -87,7 +87,7 @@ export function FinalCta() {
                 </div>
 
                 {/* Карточка «Идея» */}
-                <div className="hero-chip absolute left-0 top-5 z-10 w-[215px] rounded-[22px] border border-white/80 bg-paper/95 p-4 shadow-float backdrop-blur xl:w-[238px] xl:p-5">
+                <div className="hero-chip absolute left-0 top-5 z-10 w-[215px] rounded-[22px] border border-[var(--cta-border)] bg-paper/95 p-4 shadow-float backdrop-blur xl:w-[238px] xl:p-5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[0.6rem] font-semibold uppercase tracking-[0.16em] text-text-muted">
                       01 · Идея
@@ -118,7 +118,7 @@ export function FinalCta() {
                 </svg>
 
                 {/* Карточка «Запуск» */}
-                <div className="hero-chip-alt absolute bottom-2 right-0 z-20 w-[248px] overflow-hidden rounded-[22px] border border-white/15 bg-ink p-3 text-milk shadow-[0_34px_70px_-28px_rgba(15,17,21,0.65)] xl:w-[278px] xl:p-3.5">
+                <div className="hero-chip-alt palette-ink absolute bottom-2 right-0 z-20 w-[248px] overflow-hidden rounded-[22px] border border-white/15 bg-ink p-3 text-milk shadow-[0_34px_70px_-28px_rgba(15,17,21,0.65)] xl:w-[278px] xl:p-3.5">
                   <div className="flex items-center gap-2 px-1 pb-2.5">
                     <span className="flex gap-1.5">
                       <span className="h-2 w-2 rounded-full bg-[#FF7A6B]/80" />
@@ -135,7 +135,7 @@ export function FinalCta() {
                       <span className="font-mono text-[0.55rem] font-semibold uppercase tracking-[0.16em] text-sky-text">
                         Запуск
                       </span>
-                      <span className="inline-flex items-center gap-1 rounded-full bg-[#EAF8EF] px-2 py-1 text-[0.56rem] font-extrabold text-[#1B7A45]">
+                      <span className="inline-flex items-center gap-1 rounded-full bg-ok-bg px-2 py-1 text-[0.56rem] font-extrabold text-ok">
                         <CheckCircle className="text-[11px]" />
                         готово
                       </span>

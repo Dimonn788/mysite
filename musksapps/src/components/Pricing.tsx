@@ -33,7 +33,7 @@ export function Pricing() {
                   <article
                     className={`pricing-card group relative flex h-full flex-col overflow-hidden rounded-[28px] border p-6 transition-[transform,border-color,box-shadow] duration-300 ease-smooth hover:-translate-y-1 sm:p-7 lg:p-8 ${
                       featured
-                        ? 'border-sky-deep/65 bg-[linear-gradient(165deg,#FFFBF4_0%,#F3FAFF_44%,#DDF2FF_100%)] shadow-sky hover:border-sky-deep hover:shadow-[0_34px_90px_-30px_rgba(46,155,214,0.56)]'
+                        ? 'border-sky-deep/65 bg-[linear-gradient(165deg,var(--card-feat-1)_0%,var(--card-feat-2)_44%,var(--card-feat-3)_100%)] shadow-sky hover:border-sky-deep hover:shadow-[0_34px_90px_-30px_rgba(46,155,214,0.56)]'
                         : 'border-line-light bg-paper shadow-soft hover:border-sky-deep/35 hover:shadow-soft-lg'
                     }`}
                   >

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { ChartIcon, ExternalIcon, InboxIcon, LogOutIcon } from '../components/Icons';
 import { Logo } from '../components/Logo';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { useAdminAuth } from './AdminAuth';
 
 const navItems = [
@@ -44,7 +45,7 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen bg-milk font-sans text-text-dark antialiased">
       {/* Сайдбар на десктопе */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col overflow-hidden bg-ink p-6 text-milk lg:flex">
+      <aside className="palette-ink fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col overflow-hidden bg-ink p-6 text-milk lg:flex">
         <div className="pointer-events-none absolute inset-0 bg-grid-dark opacity-45" aria-hidden="true" />
         <div
           className="pointer-events-none absolute -bottom-24 -left-20 h-[320px] w-[320px] rounded-full bg-[radial-gradient(circle,rgba(46,155,214,0.28),rgba(46,155,214,0)_66%)]"
@@ -55,12 +56,15 @@ export default function AdminLayout() {
           aria-hidden="true"
         />
 
-        <div className="relative">
-          <Logo href="/" />
-          <p className="mt-8 flex items-center gap-2 font-mono text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-sky">
-            <span className="h-1.5 w-1.5 rounded-[2px] bg-musk" aria-hidden="true" />
-            // Admin panel
-          </p>
+        <div className="relative flex items-start justify-between gap-3">
+          <div>
+            <Logo href="/" />
+            <p className="mt-8 flex items-center gap-2 font-mono text-[0.6rem] font-semibold uppercase tracking-[0.18em] text-sky">
+              <span className="h-1.5 w-1.5 rounded-[2px] bg-musk" aria-hidden="true" />
+              // Admin panel
+            </p>
+          </div>
+          <ThemeToggle variant="dark" />
         </div>
 
         <nav aria-label="Разделы админ-панели" className="relative mt-7 flex-1">
@@ -79,7 +83,7 @@ export default function AdminLayout() {
           </ul>
 
           <div className="mt-8 rounded-[18px] border border-white/10 bg-white/[0.035] p-4">
-            <p className="font-mono text-[0.58rem] font-semibold uppercase tracking-[0.16em] text-milk/45">
+            <p className="font-mono text-[0.58rem] font-semibold uppercase tracking-[0.16em] text-milk/60">
               Автообновление
             </p>
             <p className="mt-2 flex items-center gap-2 text-[0.82rem] font-bold text-milk/80">
@@ -103,7 +107,7 @@ export default function AdminLayout() {
           <div className="flex items-center justify-between gap-3 rounded-[16px] border border-white/10 bg-white/[0.04] p-3">
             <div className="min-w-0">
               <p className="truncate text-[0.82rem] font-extrabold text-milk">{admin?.login ?? 'admin'}</p>
-              <p className="mt-0.5 font-mono text-[0.55rem] font-medium uppercase tracking-[0.12em] text-milk/45">
+              <p className="mt-0.5 font-mono text-[0.55rem] font-medium uppercase tracking-[0.12em] text-milk/60">
                 Администратор
               </p>
             </div>
@@ -128,18 +132,21 @@ export default function AdminLayout() {
       </aside>
 
       {/* Мобильная шапка */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/95 text-milk backdrop-blur-xl lg:hidden">
+      <header className="palette-ink sticky top-0 z-40 border-b border-white/10 bg-ink/95 text-milk backdrop-blur-xl lg:hidden">
         <div className="flex h-[64px] items-center justify-between gap-3 px-4 sm:px-6">
           <Logo href="/" />
-          <button
-            type="button"
-            onClick={() => void handleLogout()}
-            disabled={loggingOut}
-            className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-[0.78rem] font-bold text-milk/80 transition-colors hover:border-sky/50 hover:text-sky disabled:opacity-50"
-          >
-            <LogOutIcon className="text-[15px]" />
-            Выйти
-          </button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle variant="dark" />
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              disabled={loggingOut}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-2 text-[0.78rem] font-bold text-milk/80 transition-colors hover:border-sky/50 hover:text-sky disabled:opacity-50"
+            >
+              <LogOutIcon className="text-[15px]" />
+              Выйти
+            </button>
+          </div>
         </div>
         <nav aria-label="Разделы админ-панели" className="flex gap-2 px-4 pb-3 sm:px-6">
           {navItems.map((item) => {
