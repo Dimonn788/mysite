@@ -114,8 +114,8 @@ export const site = {
   /** Трекер переходов: редиректит на основной домен и считает клики */
   trackerUrl: 'https://trakermusks.layero.app',
   /** Заглушка Telegram-ника */
-  telegramHandle: '@musksapps',
-  telegramUrl: 'https://t.me/musksapps',
+  telegramHandle: '@allalll1',
+  telegramUrl: 'https://t.me/allalll1',
   year: 2026,
   tagline: 'Digital-студия для тех, кто хочет расти',
 } as const;
