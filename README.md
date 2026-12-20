@@ -1,86 +1,310 @@
-# MusksApps — сайт digital-студии
+# MusksApps — лендинг, чат, админ-панель и трекер Layero
 
-Одностраничный сайт-портфолио студии **MusksApps**: сайты под ключ, лендинги, Telegram-боты и Mini Apps, веб-приложения и автоматизация.
+В репозитории два самостоятельных сервиса для Layero:
 
-Сделан на **React 19 + Vite 7 + TypeScript + Tailwind CSS 3.4**. Без бэкенда, тяжёлых 3D- и анимационных библиотек: только CSS-анимации, немного `IntersectionObserver` и собственные inline SVG-иконки.
+| Папка | Домен | Что делает |
+| --- | --- | --- |
+| `musksapps/` | https://musksapps.layero.app | Лендинг студии, SPA-чат `/chat`, админ-панель `/admin`, backend API `/api/*`, раздача собранного фронтенда |
+| `tracker/` | https://all.layero.app | Трекер переходов: `GET /` → редирект на musksapps, `GET /r/:code` → редирект на целевой URL, запись кликов и статистика |
 
-## Запуск
+Стек: **React 19 + Vite 7 + TypeScript + Tailwind CSS 3.4** на фронтенде, **Node.js 22 + TypeScript + Express + PostgreSQL (`pg`)** на бэкенде. Без Supabase/Firebase и других BaaS, без WebSocket и long polling.
 
-```bash
-npm install
-npm run dev      # локальная разработка — http://localhost:5173
-npm run build    # проверка типов + production-сборка в dist/
-npm run preview  # предпросмотр production-сборки
-```
+---
 
-Требуется Node.js 20.19+ (проверено на Node 22).
-
-## Что где лежит
+## Структура репозитория
 
 ```text
-index.html                  SEO-мета, Open Graph, Twitter Card, JSON-LD, Google Fonts
-public/
-  favicon.svg               SVG-favicon в фирменном стиле
-  favicon-32.png            PNG-favicon 32×32
-  apple-touch-icon.png      Иконка для iOS 180×180
-  og-cover.png              Обложка Open Graph 1200×630
-  cases/
-    horiz4nsmp.webp         Реальный скриншот кейса Horiz4nSMP
-    fitness-flow-placeholder.webp  Скриншот-заглушка для Fitness Flow
-  site.webmanifest          Манифест сайта
-  robots.txt
-src/
-  content.ts                ★ ВСЕ тексты, цены, ссылки, контакты и названия кейсов
-  App.tsx                   Сборка страницы из секций
-  styles.css                CSS-переменные палитры, компоненты, анимации, reduced-motion
-  components/
-    Header.tsx              Sticky-шапка + полноэкранное мобильное меню (Esc, focus trap)
-    Hero.tsx                Первый экран с CSS/HTML-мокапом браузера и плавающими карточками
-    Marquee.tsx             Бегущая строка направлений
-    Services.tsx            6 услуг
-    Cases.tsx               3 кейса: скриншот Horiz4nSMP, CSS-мокап Coffee Lab, заглушка Fitness Flow
-    CaseMocks.tsx           CSS-мокапы интерфейсов (дашборд, лендинг кофейни, Telegram Mini App)
-    Process.tsx             Таймлайн из 4 шагов
-    Advantages.tsx          4 преимущества
-    Pricing.tsx             3 тарифа
-    Faq.tsx                 Аккордеон из 6 вопросов
-    FinalCta.tsx            Финальный CTA-блок
-    Footer.tsx              Футер
-    Icons.tsx               Собственные inline SVG-иконки
-    Logo.tsx                SVG-знак и горизонтальный логотип
-    Reveal.tsx              Появление секций при скролле (IntersectionObserver)
-    SectionHeader.tsx       Единый заголовок секции
-tailwind.config.ts          Цвета из CSS-переменных, шрифты, тени, keyframes
+.
+├── musksapps/                     # приложение musksapps.layero.app
+│   ├── Dockerfile                 # multi-stage: frontend build → dist, backend → dist-server
+│   ├── layero.json                # { "runtime": "docker" }
+│   ├── .env.example
+│   ├── index.html                 # SEO, canonical/OG на https://musksapps.layero.app
+│   ├── public/                    # favicon, OG-обложка, скриншоты кейсов
+│   ├── src/                       # SPA: лендинг, /chat, /admin/*
+│   │   ├── content.ts             # тексты, цены, source-хелперы
+│   │   ├── components/            # лендинг + ChatLink + иконки
+│   │   ├── admin/                 # AdminAuth, AdminLayout
+│   │   ├── pages/                 # LandingPage, ChatPage, AdminLoginPage, AdminRequestsPage, AdminLinksPage
+│   │   └── lib/                   # api.ts, config.ts
+│   └── server/                    # Express API
+│       ├── index.ts               # запуск, миграции, статика
+│       ├── app.ts                 # сборка Express-приложения
+│       ├── config.ts              # переменные окружения
+│       ├── db.ts                  # pg Pool + автоматические миграции
+│       ├── auth.ts                # подписанная админ-сессия, CSRF, хэши
+│       ├── telegram.ts            # исходящий sendMessage + экранирование HTML
+│       ├── routes/chat.ts         # /api/chat/*
+│       ├── routes/admin.ts        # /api/admin/*, прокси трекера
+│       ├── scripts/hash-password.ts
+│       └── tests/api.test.ts
+└── tracker/                       # приложение all.layero.app
+    ├── Dockerfile
+    ├── layero.json
+    ├── .env.example
+    ├── src/
+    │   ├── index.ts, app.ts, config.ts, db.ts, http.ts, validation.ts
+    └── test/api.test.ts
 ```
 
-## Что заменить перед публикацией
+---
 
-Практически весь контент собран в **`src/content.ts`**:
+## Быстрый старт локально
 
-- `site.ctaUrl` — главная конверсия, сейчас `https://all.layero.app` (используется во всех основных CTA).
-- `site.telegramHandle` / `site.telegramUrl` — заглушка `@musksapps` / `https://t.me/musksapps`.
-- `site.siteUrl` — заглушка домена `https://musksapps.ru` (также замените `canonical`, `og:url`, `og:image`, `twitter:image` и JSON-LD в `index.html`).
-- `site.year` — год в копирайте.
-- **Цены** — все `priceFrom` у услуг и `pricingPlans` помечены комментариями `// заглушка`; текущие значения: лендинг от 1 500 ₽, сайт под ключ от 3 000 ₽, бот/приложение от 5 000 ₽. Цены также продублированы в FAQ и JSON-LD в `index.html`.
-- **Хостинг и домен** — покупаются клиентом самостоятельно; это указано в FAQ, подписи под тарифами и в списке услуг.
-- **Кейсы:**
-  - `Horiz4nSMP` — реальный скриншот `public/cases/horiz4nsmp.webp` выводится крупным блоком во всю ширину карточки (`image.showcase: true`).
-  - `Coffee Lab` — оставлен как CSS-мокап без растрового изображения.
-  - `Fitness Flow` — заглушка: название и скриншот-заглушка `public/cases/fitness-flow-placeholder.webp` с плашкой «Заглушка · Скриншот проекта появится здесь». Чтобы заменить, положите реальный скриншот в `public/cases/`, обновите `image` (файл, `alt`, размеры) и уберите `placeholder: true`.
-- Тексты секций, FAQ, преимуществ и финального CTA — рядом, в тех же экспортах.
-- Порядок секций: Hero → бегущая строка → Услуги → Кейсы → **Цены** → Процесс → Почему MusksApps → FAQ → CTA → Футер.
+Нужны Node.js 22 (минимум 20.19) и PostgreSQL 14+ (подойдёт внешний Neon/Supabase или локальный Postgres).
 
-## Дизайн и доступность
+### 1. musksapps
 
-- Палитра и линии заданы CSS-переменными в `src/styles.css` (`--ink`, `--milk`, `--sky`, `--musk` и т. д.) и подключены к Tailwind.
-- Шрифты: Unbounded (заголовки), Manrope (текст), JetBrains Mono (подписи) с системными fallback.
-- Тёмные и молочные секции чередуются; визуал полностью построен на типографике, карточках и CSS-мокапах — без стоковых фото.
-- Все CTA ведут на `https://all.layero.app` с `target="_blank"` и `rel="noreferrer"`.
-- Анимации отключаются при `prefers-reduced-motion: reduce`; бегущая строка превращается в статичную строку с переносом.
-- Мобильное меню закрывается по `Esc`, удерживает фокус внутри, возвращает фокус на кнопку и блокирует прокрутку фона (`inert`).
-- Есть skip-link, видимый `:focus-visible`, семантические ориентиры, `aria-expanded` / `aria-controls` у аккордеонов и кнопок.
-- Адаптив проверен на ширинах 360, 390, 768, 1024, 1296 и 1440 px: горизонтальной прокрутки нет.
+```bash
+cd musksapps
+npm install
+cp .env.example .env        # заполнить значения (см. ниже)
+npm run dev                 # Vite на :5173 + Express API на :8080 (Vite проксирует /api)
+```
 
-## Деплой
+Для локального http в `.env` обязательно задайте `COOKIE_SECURE=false` и `PORT=8080` (Vite проксирует `/api` на `127.0.0.1:8080`).
 
-`npm run build` создаёт статическую сборку в `dist/` — её можно разместить на Vercel, Netlify, Cloudflare Pages, GitHub Pages или любом статическом хостинге. Для SPA-роутинга настройки не нужны: сайт одностраничный, без клиентских маршрутов.
+Production-подобный запуск:
+
+```bash
+npm run build               # dist/ (SPA) + dist-server/ (API)
+npm start                   # node dist-server/index.js, слушает 0.0.0.0:${PORT:-8080}
+```
+
+### 2. tracker
+
+```bash
+cd tracker
+npm install
+cp .env.example .env        # заполнить значения
+npm run dev                 # локально удобно указать PORT=8081
+```
+
+Если локально tracker работает на `:8081`, то в `musksapps/.env` укажите:
+
+```env
+TRACKER_URL=http://127.0.0.1:8081
+TRACKER_ADMIN_TOKEN=<тот же токен, что в tracker/.env>
+```
+
+и в `tracker/.env`:
+
+```env
+PORT=8081
+PUBLIC_TRACKER_URL=http://127.0.0.1:8081
+MAIN_SITE_URL=http://127.0.0.1:8080
+```
+
+На Layero у каждого сервиса свой домен и свой `PORT`, поэтому `PUBLIC_TRACKER_URL` можно не задавать — по умолчанию используется `https://all.layero.app`.
+
+---
+
+## Переменные окружения
+
+### `musksapps/.env`
+
+| Переменная | Обязательна | Описание |
+| --- | --- | --- |
+| `PORT` | нет | Порт HTTP-сервера, по умолчанию `8080`. Сервер слушает `0.0.0.0`. |
+| `DATABASE_URL` | да | Строка подключения PostgreSQL. При `sslmode=require` SSL включается автоматически; можно форсировать `DATABASE_SSL=true`. |
+| `SESSION_SECRET` | да | Секрет подписи админ-cookie и CSRF-токенов, минимум 32 символа. |
+| `ADMIN_LOGIN` | да | Логин единственного администратора. |
+| `ADMIN_PASSWORD_HASH` | да | bcrypt-хэш пароля. Получить: `npm run hash-password -- "пароль"`. |
+| `TELEGRAM_BOT_TOKEN` | нет* | Токен отдельного бота-отправителя из `@BotFather`. |
+| `TELEGRAM_ADMIN_CHAT_ID` | нет* | ID чата владельца; можно несколько через запятую: `123,456`. |
+| `PUBLIC_SITE_URL` | нет | По умолчанию `https://musksapps.layero.app`. Используется в кнопке «Открыть заявку». |
+| `TRACKER_URL` | нет | По умолчанию `https://all.layero.app`. Адрес tracker для прокси. |
+| `TRACKER_ADMIN_TOKEN` | нет** | Общий Bearer-секрет с tracker. |
+| `COOKIE_SECURE` | нет | `true` в production (HTTPS). По умолчанию `true` при `NODE_ENV=production`, иначе `false`. |
+
+\* Если Telegram не настроен, заявки и чат работают, но в `notification_log` и админке будет ошибка «Telegram: ошибка отправки» с кнопкой повторной отправки.  
+\** Если токен не задан, раздел «Переходы» в админке вернёт понятную ошибку «Сервис переходов не настроен».
+
+### `tracker/.env`
+
+| Переменная | Обязательна | Описание |
+| --- | --- | --- |
+| `PORT` | нет | Порт, по умолчанию `8080`. |
+| `DATABASE_URL` | да | PostgreSQL для таблиц трекера (можно отдельная база или отдельная схема). |
+| `TRACKER_ADMIN_TOKEN` | да | Bearer-токен для `/api/admin/*`, минимум 16 символов. Тот же, что в `musksapps`. |
+| `MAIN_SITE_URL` | нет | Куда редиректит `/`, по умолчанию `https://musksapps.layero.app`. |
+| `IP_HASH_SALT` | да | Соль для SHA-256-хэширования IP. Сырой IP не хранится и не логируется. |
+| `PUBLIC_TRACKER_URL` | нет | Для поля `short_url` в админ-API, по умолчанию `https://all.layero.app`. |
+
+---
+
+## Миграции
+
+Отдельная команда не нужна: оба сервиса применяют идемпотентные миграции (`CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`) **автоматически при старте** — и в `npm run dev`, и в `npm start`/Docker.
+
+**musksapps:** `chat_sessions`, `requests`, `messages`, `notification_log`, `login_attempts` (+ индексы).  
+**tracker:** `links`, `clicks`, `service_settings` (+ индексы).
+
+---
+
+## Администратор
+
+- Публичной регистрации нет. Один администратор: `ADMIN_LOGIN` + `ADMIN_PASSWORD_HASH`.
+- Сгенерировать хэш (bcrypt, 12 раундов):
+
+```bash
+cd musksapps
+npm run hash-password -- "надёжный-пароль-от-12-символов"
+```
+
+Скрипт выведет строку `ADMIN_PASSWORD_HASH=...` — скопируйте её в `.env` или в переменные Layero. Сам пароль нигде не сохраняется.
+
+- Вход: `/admin/login`. Сессия — подписанная HMAC-SHA256 HttpOnly Secure SameSite=Lax cookie `musk_admin` на 7 дней.
+- Для всех изменяющих запросов `/api/admin/*` (кроме `login`) обязателен заголовок `X-CSRF-Token`; токен возвращается в `POST /api/admin/login` и `GET /api/admin/me`, хранится только в памяти вкладки.
+- Rate limit логина: 5 попыток в минуту на IP (попытки хранятся в БД как SHA-256-хэш IP).
+
+---
+
+## Telegram-бот
+
+Бот используется **только как отправщик** через Bot API `sendMessage`: long polling и webhook не нужны, конфликта с другими ботами проекта нет.
+
+1. В Telegram откройте **@BotFather** → `/newbot` → создайте **отдельного** бота (не `@Horiz4nSMPbot`) → скопируйте токен в `TELEGRAM_BOT_TOKEN`.
+2. Напишите этому боту `/start` (или добавьте его в нужный чат/группу администратором).
+3. Узнайте `chat_id` владельца: откройте `https://api.telegram.org/bot<ТОКЕН>/getUpdates` и возьмите `message.chat.id` (либо используйте @userinfobot). Для нескольких получателей перечислите ID через запятую в `TELEGRAM_ADMIN_CHAT_ID`.
+4. При создании новой заявки backend отправляет:
+
+```text
+🔔 Пришёл заказ: Услуга «Лендинги»
+Клиент: Анна · @anna_dev
+Сообщение: «Нужен лендинг для запуска курса…»
+Заявка #1 — ответь!!
+```
+
+с inline-кнопкой **«Открыть заявку»** → `https://musksapps.layero.app/admin/requests/1`.
+
+- Пользовательский текст экранируется для `parse_mode: HTML`; сообщение обрезается до 300 символов.
+- Таймаут запроса к Telegram — 8 секунд на чат.
+- Если отправка не удалась, заявка всё равно сохраняется, ошибка пишется в `notification_log`, в карточке заявки появляется блок **«Telegram: ошибка отправки»** с кнопкой **«Отправить ещё раз»** (`POST /api/admin/requests/:id/notify`).
+
+---
+
+## Сценарий работы
+
+1. Клиент нажимает CTA на лендинге: «Обсудить» на карточке услуги, «Обсудить проект» на кейсе/тарифе или общую кнопку. `ChatLink` вызывает `POST /api/chat/start` с `source: { type, id, title }`, путём страницы, referrer и UTM из URL, затем переходит на `/chat`. В URL и в интерфейсе source не появляется.
+2. Сервер создаёт/продолжает анонимную сессию: случайный токен в HttpOnly Secure SameSite=Lax cookie `musk_chat` (в БД хранится только SHA-256-хэш), `pending_source` и контекст страницы.
+3. Прямое открытие `/chat` без cookie создаёт сессию с `source = { type: "direct", id: "direct", title: "Прямой переход" }`.
+4. Первое сообщение (имя 1–80, контакт 2–120, текст 1–4000) создаёт заявку `new`, сохраняет source, page_url, referrer, UTM, и запускает Telegram-уведомление.
+5. Следующие сообщения клиента добавляются в ту же открытую заявку. Если админ её закрыл, новое сообщение создаёт новую заявку в этом же чате с тем же source (имя/контакт переиспользуются) и новое уведомление.
+6. Клиент опрашивает `GET /api/chat/session` раз в **3.5 секунды**, только пока вкладка активна (`document.visibilityState`), с таймаутом запроса 20 секунд. Ответы админа появляются при следующем опросе.
+7. Админка опрашивает список и открытую заявку раз в **5 секунд**, пока вкладка активна.
+8. Rate limit сообщений клиента: не более 10 в минуту на сессию (считается по БД, не в памяти).
+
+---
+
+## API (кратко)
+
+### musksapps
+
+| Метод | Путь | Доступ | Назначение |
+| --- | --- | --- | --- |
+| `GET` | `/healthz` | публичный | `200 { status: "ok" }` |
+| `POST` | `/api/chat/start` | публичный | старт/продолжение сессии, сохранить source и контекст |
+| `GET` | `/api/chat/session` | cookie чата | состояние переписки без source и id заявки |
+| `POST` | `/api/chat/messages` | cookie чата | сообщение клиента; первое создаёт заявку |
+| `POST` | `/api/admin/login` | публичный + rate limit | вход, выдаёт cookie и `csrfToken` |
+| `POST` | `/api/admin/logout` | админ + CSRF | выход |
+| `GET` | `/api/admin/me` | админ | текущий админ и `csrfToken` |
+| `GET` | `/api/admin/requests` | админ | список, фильтры `status`, `q`; counts и unread |
+| `GET` | `/api/admin/requests/:id` | админ | карточка заявки, помечает сообщения клиента прочитанными |
+| `POST` | `/api/admin/requests/:id/messages` | админ + CSRF | ответ клиенту, статус → `answered` |
+| `PATCH` | `/api/admin/requests/:id/status` | админ + CSRF | `new` / `in_progress` / `answered` / `closed` |
+| `POST` | `/api/admin/requests/:id/notify` | админ + CSRF | повторная отправка в Telegram |
+| `GET` | `/api/admin/overview` | админ | сводка по заявкам |
+| `*` | `/api/admin/tracker/*` | админ (+ CSRF для изменений) | прокси к tracker с `Authorization: Bearer TRACKER_ADMIN_TOKEN` |
+
+Ошибки API всегда в формате `{ "error": { "code": "...", "message": "..." } }`. Stack trace и внутренние детали наружу не отдаются.
+
+### tracker
+
+| Метод | Путь | Доступ | Назначение |
+| --- | --- | --- | --- |
+| `GET` | `/healthz` | публичный | `200 { status: "ok" }` |
+| `GET` | `/` | публичный | 302 → `MAIN_SITE_URL`, клик с `code = "root"` |
+| `GET` | `/r/:code` | публичный | 302 → `target_url` активной ссылки + клик; иначе HTML 404 в стиле MusksApps |
+| `GET` | `/api/admin/links` | Bearer | список ссылок с `clicks_total`, `clicks_today`, `last_click_at` |
+| `POST` | `/api/admin/links` | Bearer | создать ссылку: `title`, `code`, `target_url` |
+| `PATCH` | `/api/admin/links/:id` | Bearer | изменить `title` / `target_url` / `is_active` / `code` |
+| `DELETE` | `/api/admin/links/:id` | Bearer | удалить ссылку (клики остаются в статистике) |
+| `GET` | `/api/admin/overview?days=14` | Bearer | всего / сегодня / 7 дней, график по дням, топ ссылок и referrer-доменов |
+
+Ограничения трекера: `target_url` — только `http://` или `https://` ( `javascript:`, `data:`, `file:` и т. п. отклоняются); код — `[a-z0-9-_]{2,32}`, уникальный; зарезервированы `root`, `healthz`, `api`, `r`, `admin`. Хранятся referrer, user-agent, UTM и SHA-256-хэш IP с солью; сырой IP не хранится.
+
+---
+
+## Безопасность и качество
+
+- Валидация на сервере: имя 1–80, контакт 2–120, сообщение/ответ 1–4000, `source.title` 1–160, source type из `service | case | plan | direct`, размер JSON-тела — до 32 КБ.
+- Только параметризованные SQL-запросы; динамические части (`IN (...)`, `SET`) собираются из проверенных полей и чисел.
+- Сессии и CSRF: HttpOnly-cookie, `Secure` в production, `SameSite=Lax`, HMAC-подпись, `timingSafeEqual`.
+- Rate limit: 10 сообщений/мин на чат-сессию, 5 попыток логина/мин на IP; счётчики в PostgreSQL.
+- Клиент не получает source, id заявки, админские поля и внутренние заметки; в `GET /api/chat/session` отдаются только `sender`, `body`, `created_at`, имя, контакт и статус.
+- Токены, пароли, cookie и тексты сообщений не логируются; в логах только метод, путь и имя ошибки.
+- CSP-заголовки не задаются; включены `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`.
+- Все анимации уважают `prefers-reduced-motion`; интерфейсы адаптивны на 360–1440 px.
+
+---
+
+## Тесты и сборка
+
+```bash
+cd musksapps
+npm run typecheck
+npm test                    # 17 тестов API: чат, заявка, Telegram, админка, CSRF, лимиты, прокси трекера
+npm run build
+
+cd ../tracker
+npm run typecheck
+npm test                    # 10 тестов: редиректы, клики, админ-API, запрет javascript:-URL, 404
+npm run build
+```
+
+Тесты используют `pg-mem` (PostgreSQL-совместимый движок в памяти) и не требуют поднятой базы или доступа в интернет: Telegram и tracker в тестах подменяются. Production-код работает с реальным PostgreSQL через `pg`.
+
+---
+
+## Деплой на Layero
+
+Оба приложения деплоятся из этого репозитория как два сервиса с `runtime: docker` (`layero.json` лежит в каждой папке):
+
+| Сервис | Root directory | Домен | Health |
+| --- | --- | --- | --- |
+| musksapps | `musksapps` | https://musksapps.layero.app | `GET /healthz` |
+| tracker | `tracker` | https://all.layero.app | `GET /healthz` |
+
+1. Создайте PostgreSQL (Layero или внешний Neon/Supabase), возьмите `DATABASE_URL`. Для tracker можно использовать отдельную базу или отдельную схему.
+2. Задайте переменные окружения из `.env.example` в панели Layero. Секреты (`TELEGRAM_BOT_TOKEN`, `TRACKER_ADMIN_TOKEN`, `ADMIN_PASSWORD_HASH`, `SESSION_SECRET`, `IP_HASH_SALT`) храните только в env, не в `layero.json` и не во фронтенде.
+3. Один и тот же `TRACKER_ADMIN_TOKEN` укажите в обоих сервисах. `TRACKER_URL=https://all.layero.app`, `PUBLIC_SITE_URL=https://musksapps.layero.app`, `COOKIE_SECURE=true`.
+4. Задеплойте `musksapps` и `tracker`. При старте контейнеры сами применят миграции и начнут слушать `0.0.0.0:${PORT:-8080}`.
+5. Проверьте `https://musksapps.layero.app/healthz` и `https://all.layero.app/healthz` → оба должны вернуть `200`.
+
+Dockerfile для `musksapps`: multi-stage `frontend build → dist`, `backend build → dist-server`, в runtime копируются `dist`, `dist-server`, `node_modules` (prod) и `package.json`; `CMD ["node", "dist-server/index.js"]`.  
+Dockerfile для `tracker`: multi-stage TypeScript build → `dist`, runtime `CMD ["node", "dist/index.js"]`.
+
+Layero Free может «засыпать»: WebSocket и длинные соединения не используются. Чат опрашивает сервер раз в 3.5 с, админка — раз в 5 с, только при активной вкладке; все `fetch` имеют таймаут 20–25 секунд и понятные состояния загрузки/ошибки с кнопкой повтора. После пробуждения сервиса сессии и заявки сохраняются в PostgreSQL.
+
+---
+
+## Как проверить основной сценарий
+
+1. Откройте `https://musksapps.layero.app`, нажмите «Обсудить →» на карточке услуги (например, «Лендинги») или «Обсудить проект» на тарифе. Откроется `/chat`; в адресной строке нет `source`, в тексте страницы — тоже.
+2. Заполните «Как к вам обращаться», «Контакт для связи», сообщение и отправьте. Появится сообщение клиента и плашка «Заявка принята. Отвечу здесь же в чате». В Telegram владельцу придёт уведомление «Пришёл заказ: Услуга «Лендинги»…» с кнопкой «Открыть заявку».
+3. Откройте `/admin/login`, войдите. В разделе «Заявки» появится обращение с бейджем непрочитанных; откройте его — видны источник «Услуга «Лендинги»», контакт, страница входа и переписка. Напишите ответ и нажмите Enter.
+4. Вернитесь в чат клиента: в течение ~3.5 секунды ответ появится слева в молочном пузыре. Статус заявки в админке станет «Отвечена».
+5. Откройте `/admin/links`, создайте ссылку (например, код `tg-test`, цель `https://example.com`). Перейдите по `https://all.layero.app/r/tg-test` — произойдёт редирект и счётчик увеличится на 1. Откройте `https://all.layero.app/` — редирект на musksapps и клик `root` тоже учитывается в статистике.
+6. Нажмите «Обновить» в разделе «Переходы»: общий счётчик, «Сегодня», график за 14 дней, топ ссылок и referrer-домены обновятся.
+
+---
+
+## Контент и кастомизация
+
+- Тексты, цены, названия кейсов, ссылки Telegram и source-хелперы — в `musksapps/src/content.ts`.
+- Домены и SEO-мета (canonical, Open Graph, Twitter, JSON-LD) — в `musksapps/index.html` и `musksapps/.env`.
+- Публичный адрес трекера для отображения коротких ссылок во фронтенде можно переопределить на этапе сборки: `VITE_TRACKER_URL=https://all.layero.app` (по умолчанию уже он).
+- Кнопка «Открыть сайт» у кейса Horiz4nSMP ведёт на `https://horiz4nsmp.layero.app/?utm_source=musksapps` (поле `externalUrl` в `content.ts`).
+- Ссылка-плашка «Хочешь сделать сайт? Обращайся — all.layero.app» в футере ведёт на трекер `https://all.layero.app`.
