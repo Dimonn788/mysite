@@ -25,20 +25,6 @@ const MAX_MESSAGE_LENGTH = 4000;
 const MAX_NAME_LENGTH = 80;
 const MAX_CONTACT_LENGTH = 120;
 
-const STATUS_LABELS: Record<string, string> = {
-  new: 'Заявка принята',
-  in_progress: 'В работе',
-  answered: 'Вам ответили',
-  closed: 'Закрыта',
-};
-
-const STATUS_STYLES: Record<string, string> = {
-  new: 'border-sky-deep/25 bg-sky-light/60 text-ink',
-  in_progress: 'border-sky-deep/25 bg-sky-light/60 text-ink',
-  answered: 'border-ok/30 bg-ok-bg text-ok',
-  closed: 'border-ink/10 bg-milk text-text-muted',
-};
-
 const SUGGESTIONS = [
   'Нужен лендинг для запуска продукта',
   'Хочу Telegram-бота для заявок',
@@ -348,38 +334,12 @@ export default function ChatPage() {
 
   const isCustomSelected = selectedSource?.type === 'custom';
 
-  const statusPill = conversation ? (
-    <span
-      className={`inline-flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 font-mono text-[0.58rem] font-semibold uppercase leading-none tracking-[0.12em] ${
-        STATUS_STYLES[conversation.status] ?? STATUS_STYLES.new
-      }`}
-    >
-      <span
-        className={`h-1.5 w-1.5 rounded-full ${
-          conversation.status === 'answered'
-            ? 'bg-ok'
-            : conversation.status === 'closed'
-              ? 'bg-text-muted/50'
-              : 'bg-sky-deep'
-        }`}
-        aria-hidden="true"
-      />
-      {STATUS_LABELS[conversation.status] ?? 'Заявка принята'}
-    </span>
-  ) : (
-    <span className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-3 py-1.5 font-mono text-[0.58rem] font-semibold uppercase leading-none tracking-[0.12em] text-milk/65">
-      <MessageIcon className="text-[12px]" />
-      Новый диалог
-    </span>
-  );
-
   return (
     <div className="flex h-[100dvh] flex-col overflow-hidden bg-milk font-sans text-text-dark antialiased">
       <header className="palette-ink relative z-40 shrink-0 border-b border-white/10 bg-ink/95 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-[1240px] flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 sm:flex-nowrap sm:px-6 sm:py-0 lg:h-[72px] lg:px-8">
           <Logo href="/" />
           <div className="ml-auto flex items-center gap-2 sm:gap-3">
-            <span className="hidden sm:contents">{statusPill}</span>
             <ThemeToggle variant="dark" />
             <Link
               to="/"
@@ -401,7 +361,6 @@ export default function ChatPage() {
               <span className="hidden md:inline">{site.telegramHandle}</span>
             </a>
           </div>
-          <div className="flex w-full justify-end sm:hidden">{statusPill}</div>
         </div>
       </header>
 
