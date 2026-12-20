@@ -1,0 +1,27 @@
+{
+  "name": "musksapps",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Сайт-портфолио digital-студии MusksApps: сайты, Telegram-боты, Mini Apps и веб-приложения.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --pretty false"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.2.0",
+    "autoprefixer": "^10.4.24",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.19",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8"
+  }
+}
