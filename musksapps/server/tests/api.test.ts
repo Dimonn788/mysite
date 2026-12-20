@@ -8,7 +8,7 @@ import { newDb } from 'pg-mem';
 import { createApp } from '../app.js';
 import type { AppConfig } from '../config.js';
 import { migrate, type DbPool } from '../db.js';
-import { buildTelegramText, createTelegramNotifier, type NotificationPayload, type Notifier } from '../telegram.js';
+import { buildMessagePreview, buildTelegramText, createTelegramNotifier, type NotificationPayload, type Notifier } from '../telegram.js';
 
 const ADMIN_LOGIN = 'admin';
 const ADMIN_PASSWORD = 'correct horse battery staple';
@@ -350,7 +350,10 @@ test('musksapps API: чат, заявки, админка и прокси тре
     const messageCount = await pool.query<{ count: number }>('SELECT COUNT(*)::int AS count FROM messages');
     assert.equal(requestCount.rows[0].count, 1);
     assert.equal(messageCount.rows[0].count, 2);
-    assert.equal(notifications.length, 1);
+    assert.equal(notifications.length, 2);
+    assert.equal(notifications[1].requestId, requestId);
+    assert.equal(notifications[1].kind, 'new_message');
+    assert.equal(notifications[1].message, 'Ещё нужен Telegram-бот');
   });
 
   await t.test('chat/source меняет выбранную услугу или «Своё» и синхронизирует открытую заявку', async () => {
@@ -594,7 +597,7 @@ test('musksapps API: чат, заявки, админка и прокси тре
 
     const dbRequest = await pool.query<{ status: string }>('SELECT status FROM requests WHERE id = $1', [requestId]);
     assert.equal(dbRequest.rows[0].status, 'answered');
-    assert.equal(notifications.length, 1);
+    assert.equal(notifications.length, 2);
 
     const polling = await clientA.json<{
       source: { type: string; id: string; title: string };
@@ -697,13 +700,16 @@ test('musksapps API: чат, заявки, админка и прокси тре
     assert.equal(second.page_url, '/#services');
     assert.equal(second.referrer, 'https://ya.ru/');
 
-    assert.equal(notifications.length, 2);
-    assert.equal(notifications[1].requestId, second.id);
-    assert.equal(notifications[1].sourceTitle, 'Своё');
-    assert.equal(notifications[1].message, 'Тогда ещё вопрос по боту');
+    assert.equal(notifications.length, 4);
+    assert.equal(notifications[2].kind, 'new_message');
+    assert.equal(notifications[2].message, 'Спасибо! А бота подключите?');
+    assert.equal(notifications[3].requestId, second.id);
+    assert.equal(notifications[3].kind, 'new_request');
+    assert.equal(notifications[3].sourceTitle, 'Своё');
+    assert.equal(notifications[3].message, 'Тогда ещё вопрос по боту');
 
     const logs = await pool.query<{ count: number }>('SELECT COUNT(*)::int AS count FROM notification_log');
-    assert.equal(logs.rows[0].count, 2);
+    assert.equal(logs.rows[0].count, 4);
   });
 
   await t.test('rate limit: не более 10 сообщений клиента в минуту на сессию', async () => {
@@ -859,21 +865,31 @@ test('telegram: HTML-экранирование, кнопка открытия �
   };
 
   const text = buildTelegramText(payload);
-  assert.match(text, /Пришёл заказ:/);
+  assert.ok(text.includes('ЗАКАЗ №42'));
+  assert.match(text, /Имя:/);
+  assert.match(text, /Задача:/);
+  assert.match(text, /Контакт:/);
   assert.ok(text.includes('Услуга &lt;Лендинг&gt; &amp; &quot;котировки&quot;'));
   assert.ok(!text.includes('<Лендинг>'));
   assert.ok(text.includes('&lt;b&gt;Анна&lt;/b&gt;'));
   assert.ok(text.includes('@anna &amp; co'));
   assert.ok(text.includes('&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;кавычки&quot;'));
   assert.ok(!text.includes('<script>'));
-  assert.ok(text.includes('Заявка #42'));
-  assert.ok(text.includes('ответь!!'));
 
   const longText = buildTelegramText({ ...payload, message: 'а'.repeat(400) });
-  const messageMatch = /«(.*)»/.exec(longText);
-  assert.ok(messageMatch);
-  assert.equal(Array.from(messageMatch[1]).length, 300);
-  assert.ok(messageMatch[1].endsWith('…'));
+  const taskLine = longText.split('\n').find((line) => line.startsWith('<b>Задача:</b> ')) ?? '';
+  const taskValue = taskLine.replace('<b>Задача:</b> ', '');
+  assert.equal(Array.from(taskValue).length, 300);
+  assert.ok(taskValue.endsWith('…'));
+
+  const followUp = buildTelegramText({ ...payload, kind: 'new_message', message: 'Привет, нужен новый лендинг срочно' });
+  assert.ok(followUp.includes('В заказе №42 новое сообщение!!'));
+  assert.equal(followUp.split('\n')[1], 'Привет, нужен');
+  assert.ok(!followUp.includes('Задача:'));
+
+  assert.equal(buildMessagePreview('Оченьдлинноеслово без пробелов'), 'Оченьдлинноеслово б…');
+  assert.equal(Array.from(buildMessagePreview('Раз два три')).length, 7);
+  assert.ok(Array.from(buildMessagePreview('abcdefghijklmnopqrstuvwxyz')).length <= 20);
 
   const token = '123456:TEST_SECRET_TOKEN';
   const telegramConfig: AppConfig = {

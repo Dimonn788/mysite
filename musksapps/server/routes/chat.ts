@@ -71,6 +71,7 @@ export interface RequestNotificationInput {
   name: string;
   contact: string;
   message: string;
+  kind?: 'new_request' | 'new_message';
 }
 
 export interface NotificationLogRow {
@@ -464,13 +465,14 @@ export function createChatRouter(deps: { pool: DbPool; config: AppConfig; notifi
         db.release();
       }
 
-      if (created && request) {
+      if (request) {
         await sendRequestNotification(pool, notifier, {
           requestId: request.id,
           sourceTitle: request.source_title,
           name: request.name,
           contact: request.contact,
           message: text,
+          kind: created ? 'new_request' : 'new_message',
         });
       }
 

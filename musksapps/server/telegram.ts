@@ -6,6 +6,8 @@ export interface NotificationPayload {
   name: string;
   contact: string;
   message: string;
+  /** new_request — первое сообщение/заявка, new_message — повторное сообщение клиента. */
+  kind?: 'new_request' | 'new_message';
 }
 
 export interface NotificationResult {
@@ -31,17 +33,33 @@ export function truncateText(value: string, max = 300): string {
   return `${chars.slice(0, Math.max(1, max - 1)).join('')}…`;
 }
 
+/** Короткий превью сообщения: первые 2 слова, не более 20 символов. */
+export function buildMessagePreview(value: string, maxWords = 2, maxChars = 20): string {
+  const words = value.replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  const first = words.slice(0, maxWords).join(' ');
+  const chars = Array.from(first);
+  if (chars.length <= maxChars) return first;
+  return `${chars.slice(0, Math.max(1, maxChars - 1)).join('')}…`;
+}
+
 export function buildTelegramText(payload: NotificationPayload): string {
+  if (payload.kind === 'new_message') {
+    return [
+      `<b>В заказе №${payload.requestId} новое сообщение!!</b>`,
+      escapeHtml(buildMessagePreview(payload.message)),
+    ].join('\n');
+  }
+
   const source = escapeHtml(payload.sourceTitle || 'Прямой переход');
   const name = escapeHtml(payload.name);
   const contact = escapeHtml(payload.contact);
   const message = escapeHtml(truncateText(payload.message, 300));
 
   return [
-    `🔔 <b>Пришёл заказ:</b> ${source}`,
-    `<b>Клиент:</b> ${name} · ${contact}`,
-    `<b>Сообщение:</b> «${message}»`,
-    `<b>Заявка #${payload.requestId}</b> — ответь!!`,
+    `<b>ЗАКАЗ №${payload.requestId} — ${source}</b>`,
+    `<b>Имя:</b> ${name}`,
+    `<b>Задача:</b> ${message}`,
+    `<b>Контакт:</b> ${contact}`,
   ].join('\n');
 }
 
