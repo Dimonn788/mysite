@@ -1,6 +1,6 @@
 import { footer, generalSources, navItems, services, site } from '../content';
 import { ChatLink } from './ChatLink';
-import { ArrowRight, ArrowUpRight, TelegramIcon } from './Icons';
+import { ArrowRight, TelegramIcon } from './Icons';
 import { Logo } from './Logo';
 import { Reveal } from './Reveal';
 
@@ -121,15 +121,6 @@ export function Footer() {
                 {footer.ctaLabel}
                 <ArrowRight className="text-[1.05em] transition-transform duration-300 ease-smooth group-hover:translate-x-1" />
               </ChatLink>
-              <a
-                href={site.trackerUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-4 inline-flex items-start gap-1.5 font-mono text-[0.62rem] font-medium uppercase leading-[1.6] tracking-[0.12em] text-milk/65 transition-colors duration-200 hover:text-sky"
-              >
-                <span>Хочешь сделать сайт? Обращайся — trakermusks.layero.app</span>
-                <ArrowUpRight className="mt-0.5 shrink-0 text-[1.05em]" />
-              </a>
             </div>
           </div>
         </Reveal>
@@ -140,15 +131,6 @@ export function Footer() {
           </p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 font-mono text-[0.62rem] font-medium uppercase tracking-[0.14em] text-milk/60">
             <span className="text-milk/75">{footer.madeBy}</span>
-            <a
-              href={site.trackerUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 text-sky/80 transition-colors duration-200 hover:text-sky"
-            >
-              trakermusks.layero.app
-              <ArrowUpRight className="text-[1.05em]" />
-            </a>
             <a
               href="#top"
               className="group inline-flex items-center gap-1.5 transition-colors duration-200 hover:text-milk"
