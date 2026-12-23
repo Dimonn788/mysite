@@ -1,6 +1,6 @@
 import { generalSources, hero } from '../content';
 import { ChatLink } from './ChatLink';
-import { ArrowDown, ArrowRight, BoltIcon, Check, CheckCircle, TelegramIcon } from './Icons';
+import { ArrowDown, ArrowRight, Check, CheckCircle, TelegramIcon } from './Icons';
 import { LogoMark } from './Logo';
 import { Reveal } from './Reveal';
 
@@ -197,30 +197,6 @@ function HeroMock() {
         <div className="mt-2.5 flex items-center gap-1.5 rounded-[11px] bg-[#EAF8EF] px-2.5 py-1.5 text-[8px] font-bold text-[#1B7A45] sm:mt-3 sm:gap-2 sm:rounded-xl sm:py-2 sm:text-[9.5px]">
           <CheckCircle className="shrink-0 text-[12px] sm:text-[14px]" />
           <span>Анкета сохранена в базе</span>
-        </div>
-      </div>
-
-      {/* Плавающая карточка скорости */}
-      <div className="hero-card-speed absolute bottom-0 left-0 z-20 flex w-[158px] items-center gap-2.5 rounded-[18px] border border-white/70 bg-paper p-2.5 text-text-dark shadow-float sm:w-[202px] sm:gap-3 sm:rounded-[22px] sm:p-3.5">
-        <div
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-full sm:h-12 sm:w-12"
-          style={{ background: 'conic-gradient(var(--sky-deep) 0 98%, rgba(24,25,28,0.08) 98% 100%)' }}
-          aria-hidden="true"
-        >
-          <div className="grid h-[calc(100%-6px)] w-[calc(100%-6px)] place-items-center rounded-full bg-paper">
-            <BoltIcon className="text-[14px] text-sky-deep sm:text-[17px]" />
-          </div>
-        </div>
-        <div className="min-w-0">
-          <p className="font-mono text-[7px] font-semibold uppercase leading-[1.35] tracking-[0.11em] text-text-muted sm:text-[8px]">
-            {m.speedLabel}
-          </p>
-          <p className="mt-0.5 font-display text-[1.15rem] font-bold leading-none tracking-[-0.04em] text-ink sm:text-[1.5rem]">
-            {m.speedValue}
-            <span className="ml-0.5 font-mono text-[8px] font-semibold tracking-normal text-text-muted sm:text-[10px]">
-              {m.speedMax}
-            </span>
-          </p>
         </div>
       </div>
     </div>
